@@ -1,6 +1,9 @@
-// pages/HomePage.jsx
-import React, { useState, useEffect } from 'react';
-import { Sparkles, TrendingUp, Target, Zap, Users, MessageSquare, Search, Star, Award } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Sparkles, TrendingUp, Target, Zap, Users, MessageSquare, Search, Star, Award,
+  Play, ChevronDown, ChevronRight, Check, Briefcase, ArrowRight, X, Globe, Rocket,
+  ChevronLeft, Package, UserCheck, MapPin
+} from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 
 function HomePage() {
@@ -9,7 +12,33 @@ function HomePage() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
-  const [headingValueIndex, setHeadingValueIndex] = useState(0);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [openAccordion, setOpenAccordion] = useState('ai-planning');
+  const [activeTab, setActiveTab] = useState('pre-launch');
+  const [openFAQ, setOpenFAQ] = useState(null);
+  const [showSignInDropdown, setShowSignInDropdown] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [dynamicWordIndex, setDynamicWordIndex] = useState(0);
+  const signInRef = useRef(null);
+
+  // Dynamic words for Slide 2
+  const dynamicWords = [
+    "Growth Ops",
+    "Content",
+    "Strategy",
+    "Marketing",
+    "Execution",
+    "GTM",
+    "Advertising"
+  ];
+
+  // Rotate dynamic word every 2 seconds
+  useEffect(() => {
+    const wordTimer = setInterval(() => {
+      setDynamicWordIndex((prev) => (prev + 1) % dynamicWords.length);
+    }, 2000);
+    return () => clearInterval(wordTimer);
+  }, []);
 
   const questions = [
     "Let's create a blog about recent trend around my product",
@@ -17,99 +46,34 @@ function HomePage() {
     "Make an ad that will work with our audience",
     "research my biggest competitor's content strategy",
     "Introduce me to a designer that fits our style",
-    "How should we launch our new product",
-    "Do you know the right PR pro within our budget",
-    "I'd like help finding a great marketing strategist"
+    "How should we launch our new product"
   ];
 
-  const values = [
-    { icon: <MessageSquare className="w-5 h-5" />, label: "Content creation" },
-    { icon: <Target className="w-5 h-5" />, label: "Strategy" },
-    { icon: <TrendingUp className="w-5 h-5" />, label: "Growth Ops" },
-    { icon: <Zap className="w-5 h-5" />, label: "Execution" },
-    { icon: <Search className="w-5 h-5" />, label: "Go-To Market" },
-    { icon: <Award className="w-5 h-5" />, label: "Expertise" },
-    { icon: <Target className="w-5 h-5" />, label: "Advertising" }
-  ];
-
-  // Auto-change heading value
   useEffect(() => {
-    const headingTimer = setInterval(() => {
-      setHeadingValueIndex((prev) => (prev + 1) % values.length);
-    }, 2000);
-    return () => clearInterval(headingTimer);
+    const handleMouseMove = (e) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  const experts = [
-    {
-      name: "Sarah Mitchell",
-      role: "Content Strategist",
-      expertise: "SEO, Blog Strategy, Content Marketing",
-      rating: 4.9,
-      reviews: 127,
-      hourlyRate: "$95/hr",
-      avatar: "SM",
-      badge: "Top Rated",
-      color: "from-blue-500 to-purple-500"
-    },
-    {
-      name: "Marcus Chen",
-      role: "Growth Marketer",
-      expertise: "Performance Marketing, Analytics, A/B Testing",
-      rating: 5.0,
-      reviews: 89,
-      hourlyRate: "$120/hr",
-      avatar: "MC",
-      badge: "Expert",
-      color: "from-green-500 to-teal-500"
-    },
-    {
-      name: "Emma Rodriguez",
-      role: "Brand Designer",
-      expertise: "Visual Identity, UI/UX, Brand Guidelines",
-      rating: 4.8,
-      reviews: 156,
-      hourlyRate: "$85/hr",
-      avatar: "ER",
-      badge: "Rising Star",
-      color: "from-pink-500 to-rose-500"
-    },
-    {
-      name: "David Park",
-      role: "PR Specialist",
-      expertise: "Media Relations, Crisis Management, Press Releases",
-      rating: 4.9,
-      reviews: 94,
-      hourlyRate: "$110/hr",
-      avatar: "DP",
-      badge: "Top Rated",
-      color: "from-orange-500 to-red-500"
-    },
-    {
-      name: "Lisa Thompson",
-      role: "Social Media Manager",
-      expertise: "Community Building, Influencer Marketing, Campaigns",
-      rating: 4.7,
-      reviews: 203,
-      hourlyRate: "$75/hr",
-      avatar: "LT",
-      badge: "Verified",
-      color: "from-indigo-500 to-blue-500"
-    },
-    {
-      name: "James Wilson",
-      role: "Marketing Strategist",
-      expertise: "Go-to-Market, Product Launch, Market Research",
-      rating: 5.0,
-      reviews: 78,
-      hourlyRate: "$130/hr",
-      avatar: "JW",
-      badge: "Expert",
-      color: "from-purple-500 to-pink-500"
-    }
-  ];
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (signInRef.current && !signInRef.current.contains(event.target)) {
+        setShowSignInDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-  // Auto-typing effect
+  useEffect(() => {
+    const heroTimer = setInterval(() => {
+      setHeroSlide((prev) => (prev + 1) % 2);
+    }, 5000);
+    return () => clearInterval(heroTimer);
+  }, []);
+
   useEffect(() => {
     if (!isTyping) {
       const pauseTimer = setTimeout(() => {
@@ -120,7 +84,6 @@ function HomePage() {
       }, 2000);
       return () => clearTimeout(pauseTimer);
     }
-
     if (charIndex < questions[questionIndex].length) {
       const typingTimer = setTimeout(() => {
         setCurrentQuestion(questions[questionIndex].substring(0, charIndex + 1));
@@ -132,261 +95,780 @@ function HomePage() {
     }
   }, [charIndex, questionIndex, isTyping]);
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      {/* Hero Section */}
-      <div className="relative overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
-          <div className="absolute top-40 right-20 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
-          <div className="absolute bottom-20 left-40 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
-        </div>
+  const values = [
+    { icon: <MessageSquare className="w-5 h-5" />, label: "Content creation" },
+    { icon: <Target className="w-5 h-5" />, label: "Strategy" },
+    { icon: <TrendingUp className="w-5 h-5" />, label: "Growth Ops" },
+    { icon: <Zap className="w-5 h-5" />, label: "Execution" },
+    { icon: <Search className="w-5 h-5" />, label: "Go-To Market" },
+    { icon: <Award className="w-5 h-5" />, label: "Expertise" },
+    { icon: <Target className="w-5 h-5" />, label: "Advertising" }
+  ];
 
-        <div className="relative max-w-7xl mx-auto px-6 py-16">
-          {/* Header with Navigation */}
-          <div className="flex items-center justify-between mb-12">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+  const topProjects = [
+    {
+      id: 1,
+      title: "Lead in a Box",
+      description: "Get 1,000 Leads suited as per your ICP",
+      icon: <Package className="w-8 h-8" />,
+      color: "from-blue-500 to-cyan-500",
+      features: ["ICP-matched leads", "Verified contacts", "CRM ready"]
+    },
+    {
+      id: 2,
+      title: "GTM in a Box",
+      description: "Get 2 experts owning your project. Delivers 1st 50 customers",
+      icon: <Rocket className="w-8 h-8" />,
+      color: "from-purple-500 to-pink-500",
+      features: ["2 dedicated experts", "90-day roadmap", "First 50 customers"]
+    },
+    {
+      id: 3,
+      title: "Talent in a Box",
+      description: "Get top Go-To-Market (GTM) professional who understand your needs",
+      icon: <UserCheck className="w-8 h-8" />,
+      color: "from-emerald-500 to-teal-500",
+      features: ["Pre-vetted talent", "Domain expertise", "Flexible engagement"]
+    }
+  ];
+
+  const experts = [
+    { name: "Sarah Mitchell", role: "Content Strategist", expertise: "SEO, Blog Strategy, Content Marketing", rating: 4.9, reviews: 127, hourlyRate: "$95/hr", avatar: "SM", badge: "Top Rated", color: "from-blue-500 to-purple-500" },
+    { name: "Marcus Chen", role: "Growth Marketer", expertise: "Performance Marketing, Analytics, A/B Testing", rating: 5.0, reviews: 89, hourlyRate: "$120/hr", avatar: "MC", badge: "Expert", color: "from-green-500 to-teal-500" },
+    { name: "Emma Rodriguez", role: "Brand Designer", expertise: "Visual Identity, UI/UX, Brand Guidelines", rating: 4.8, reviews: 156, hourlyRate: "$85/hr", avatar: "ER", badge: "Rising Star", color: "from-pink-500 to-rose-500" },
+    { name: "David Park", role: "PR Specialist", expertise: "Media Relations, Crisis Management, Press Releases", rating: 4.9, reviews: 94, hourlyRate: "$110/hr", avatar: "DP", badge: "Top Rated", color: "from-orange-500 to-red-500" },
+    { name: "Lisa Thompson", role: "Social Media Manager", expertise: "Community Building, Influencer Marketing", rating: 4.7, reviews: 203, hourlyRate: "$75/hr", avatar: "LT", badge: "Verified", color: "from-indigo-500 to-blue-500" },
+    { name: "James Wilson", role: "Marketing Strategist", expertise: "Go-to-Market, Product Launch, Market Research", rating: 5.0, reviews: 78, hourlyRate: "$130/hr", avatar: "JW", badge: "Expert", color: "from-purple-500 to-pink-500" }
+  ];
+
+  const painPoints = [
+    { problem: "Overwhelmed by GTM complexity?", solution: "AI breaks down your entire go-to-market into simple, actionable steps" },
+    { problem: "Can't afford full-time CMO/CRO?", solution: "Access top marketing & sales experts on-demand, only when you need them" },
+    { problem: "Wasting budget on wrong channels?", solution: "Data-driven recommendations ensure you focus on what actually drives results" },
+    { problem: "Need results, not just strategy?", solution: "Experts execute while you track real metrics in real-time" }
+  ];
+
+  const capabilities = [
+    { id: 'ai-planning', title: 'AI Project Planning Engine', description: 'Transform your ideas into executable roadmaps in minutes', deliverables: ['90-day roadmap', 'Task breakdown', 'Workflow automation', 'Resource allocation'] },
+    { id: 'expert-marketplace', title: 'Expert Marketplace', description: 'Find pre-vetted specialists matched to your exact needs', deliverables: ['Smart matching algorithm', '97% satisfaction rate', 'Background verification', 'Portfolio reviews'] },
+    { id: 'workspace', title: 'Unified Workspace', description: 'Everything you need in one place - no more tool juggling', deliverables: ['Knowledge base', 'Project management', 'Communication hub', 'File sharing'] },
+    { id: 'integrations', title: 'Built-in Tools & Integrations', description: 'Connect your existing tools or use ours', deliverables: ['HubSpot', 'Salesforce', 'Google Analytics', 'Slack', 'Zapier', '50+ integrations'] }
+  ];
+
+  const useCases = {
+    'pre-launch': { title: 'Pre-Launch', challenges: ['No existing customers', 'Unvalidated product-market fit', 'Limited budget'], experts: ['Product Marketing Strategist', 'Content Creator', 'SEO Specialist'], plan: 'Month 1: Brand foundation → Month 2: Content & SEO → Month 3: Launch campaign', outcomes: 'First 100 customers, established brand presence, content pipeline', caseStudy: 'SaaS startup went 0 to 500 signups in 90 days' },
+    'growth': { title: 'Growth Stage', challenges: ['Scaling customer acquisition', 'Optimizing conversion funnels', 'Building repeatable systems'], experts: ['Growth Marketer', 'CRO Specialist', 'Marketing Automation Expert'], plan: 'Month 1: Audit & optimize → Month 2: Scale winners → Month 3: Automate systems', outcomes: '3x customer acquisition, 40% better conversion rates', caseStudy: 'E-commerce brand scaled from $50K to $200K/mo' },
+    'scaling': { title: 'Scaling', challenges: ['Managing complex campaigns', 'Coordinating multiple channels', 'ROI accountability'], experts: ['CMO Consultant', 'Data Analyst', 'Performance Marketing Lead'], plan: 'Month 1: Strategic alignment → Month 2: Multi-channel execution → Month 3: Optimization', outcomes: 'Unified strategy, cross-channel attribution, 50%+ efficiency gains', caseStudy: 'Series B company reduced CAC by 60%' }
+  };
+
+  const expertCategories = [
+    { name: 'Growth Marketing', icon: <TrendingUp className="w-6 h-6" />, count: '127 experts' },
+    { name: 'Sales Development', icon: <Users className="w-6 h-6" />, count: '89 experts' },
+    { name: 'Content Strategy', icon: <MessageSquare className="w-6 h-6" />, count: '156 experts' },
+    { name: 'SEO & Performance', icon: <Search className="w-6 h-6" />, count: '94 experts' },
+    { name: 'Social Media & Community', icon: <Globe className="w-6 h-6" />, count: '203 experts' },
+    { name: 'Product Marketing', icon: <Rocket className="w-6 h-6" />, count: '78 experts' }
+  ];
+
+  const pricingTiers = [
+    { name: 'Starter', price: '$499', period: '/project', description: 'Perfect for single campaigns', features: ['Single project', 'AI roadmap generation', 'Up to 2 expert matches', 'Basic analytics', 'Email support'], cta: 'Start Free Trial', popular: false },
+    { name: 'Growth', price: '$1,499', period: '/month', description: 'For growing businesses', features: ['Up to 5 active projects', 'Advanced AI planning', 'Unlimited expert matches', 'Advanced analytics', 'Priority support', 'Dedicated success manager'], cta: 'Start Growing', popular: true },
+    { name: 'Scale', price: 'Custom', period: '', description: 'Enterprise-grade solutions', features: ['Unlimited projects', 'White-label options', 'API access', 'Custom AI training', '24/7 dedicated support', 'SLA guarantees'], cta: 'Contact Sales', popular: false }
+  ];
+
+  const faqs = [
+    { question: 'How does AI planning work?', answer: 'Our AI analyzes your goals, industry, and resources to create a customized 90-day roadmap.' },
+    { question: 'How are experts vetted?', answer: 'Every expert goes through a rigorous 5-step vetting process. Only the top 3% of applicants are approved.' },
+    { question: 'What if I\'m not satisfied with an expert?', answer: 'We offer a 100% satisfaction guarantee. We\'ll replace them for free and refund any unused hours.' },
+    { question: 'Can I hire multiple experts?', answer: 'Absolutely! Most successful projects involve 2-4 specialists working together.' },
+    { question: 'How do payments work?', answer: 'We use milestone-based payments. Funds are held in escrow and released only when you approve deliverables.' }
+  ];
+
+  const toggleAccordion = (section) => setOpenAccordion(openAccordion === section ? null : section);
+  const toggleFAQ = (index) => setOpenFAQ(openFAQ === index ? null : index);
+  const currentStage = useCases[activeTab];
+  const goToSlide = (index) => setHeroSlide(index);
+  const nextSlide = () => setHeroSlide((prev) => (prev + 1) % 2);
+  const prevSlide = () => setHeroSlide((prev) => (prev - 1 + 2) % 2);
+
+  return (
+    <div className="min-h-screen bg-[#0a0118] overflow-hidden">
+      {/* Global Animated Background */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-transparent to-pink-900/20"></div>
+        <div 
+          className="absolute w-[800px] h-[800px] rounded-full opacity-30 blur-3xl transition-all duration-1000 ease-out"
+          style={{
+            background: 'radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%)',
+            left: mousePosition.x / 10,
+            top: mousePosition.y / 10,
+          }}
+        ></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl animate-pulse-slow animation-delay-2000"></div>
+        <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl animate-float"></div>
+      </div>
+
+      {/* ==================== NAVIGATION HEADER ==================== */}
+      <div className="relative z-50">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center gap-2 group">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg shadow-purple-500/25">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">AI Workspace</span>
+              <span className="text-lg md:text-xl font-bold text-white group-hover:text-purple-300 transition-colors">Karya-AI</span>
             </Link>
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={() => navigate('/login?role=owner')}
-                className="px-5 py-2 text-white hover:text-purple-300 font-medium transition-colors border border-white/20 rounded-lg hover:border-purple-400"
-              >
-                Sign in as Owner
-              </button>
-              <button 
-                onClick={() => navigate('/login?role=expert')}
-                className="px-5 py-2 text-white hover:text-blue-300 font-medium transition-colors border border-white/20 rounded-lg hover:border-blue-400"
-              >
-                Sign in as Expert
-              </button>
-              <div className="w-px h-8 bg-white/20"></div>
-              <button 
-                onClick={() => navigate('/register')}
-                className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-white font-medium transition-all hover:scale-105"
-              >
-                Register
-              </button>
-            </div>
-          </div>
 
-          {/* Header */}
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/20 border border-purple-500/30 rounded-full mb-6">
-              <Sparkles className="w-4 h-4 text-purple-300" />
-              <span className="text-purple-200 text-sm font-medium">Powered by AI + Human Expertise</span>
-            </div>
-            
-            <h1 className="text-6xl font-bold text-white mb-6 text-center">
-              <div className="flex items-center justify-center gap-3">
-                <span>The AI</span>
-                <span className="relative inline-block min-w-[350px] h-[1.2em]">
-                  <span 
-                    key={headingValueIndex}
-                    className="absolute left-0 top-0 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 animate-slideInRight whitespace-nowrap"
-                  >
-                    {values[headingValueIndex].label}
-                  </span>
-                </span>
+            <div className="hidden md:flex items-center gap-6">
+              <Link to="/features" className="text-gray-300 hover:text-white font-medium transition-all hover:scale-105">Features</Link>
+              <Link to="/pricing" className="text-gray-300 hover:text-white font-medium transition-all hover:scale-105">Pricing</Link>
+              <div className="w-px h-6 bg-white/20"></div>
+              <div className="relative" ref={signInRef}>
+                <button
+                  onClick={() => setShowSignInDropdown(!showSignInDropdown)}
+                  className="px-5 py-2.5 text-white font-medium transition-all border border-white/20 rounded-xl hover:border-purple-500/50 hover:bg-purple-500/10 flex items-center gap-2 group"
+                >
+                  Sign In
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${showSignInDropdown ? 'rotate-180' : ''}`} />
+                </button>
+                {showSignInDropdown && (
+                  <div className="absolute right-0 mt-3 w-56 bg-[#1a0a2e]/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 overflow-hidden animate-slideDown">
+                    <button
+                      onClick={() => { navigate('/login?role=business'); setShowSignInDropdown(false); }}
+                      className="w-full px-4 py-4 text-left text-white hover:bg-purple-500/20 flex items-center gap-3 transition-all group"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Briefcase className="w-5 h-5 text-purple-400" />
+                      </div>
+                      <div>
+                        <div className="font-medium">As Business</div>
+                        <div className="text-xs text-gray-400">Hire experts & manage projects</div>
+                      </div>
+                    </button>
+                    <button
+                      onClick={() => { navigate('/login?role=expert'); setShowSignInDropdown(false); }}
+                      className="w-full px-4 py-4 text-left text-white hover:bg-emerald-500/20 flex items-center gap-3 transition-all border-t border-white/10 group"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <UserCheck className="w-5 h-5 text-emerald-400" />
+                      </div>
+                      <div>
+                        <div className="font-medium">As Expert</div>
+                        <div className="text-xs text-gray-400">Find work & grow your career</div>
+                      </div>
+                    </button>
+                  </div>
+                )}
               </div>
-              <div>Workspace</div>
-            </h1>
-            
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              Transform your marketing with AI-powered insights and connect with expert humans when you need them
-            </p>
-          </div>
+              <button
+                onClick={() => navigate('/register')}
+                className="relative px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white font-medium transition-all hover:scale-105 hover:shadow-xl hover:shadow-purple-500/25 group overflow-hidden"
+              >
+                <span className="relative z-10">Get Started</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              </button>
+            </div>
 
-          {/* Widget 1: Values Grid */}
-          <div className="mb-16">
-            <div className="flex flex-wrap justify-center gap-4">
+            {/* Mobile Navigation */}
+            <div className="flex md:hidden items-center gap-2">
+              <button
+                onClick={() => setShowSignInDropdown(!showSignInDropdown)}
+                className="px-3 py-2 text-sm text-white font-medium border border-white/20 rounded-lg flex items-center gap-1"
+              >
+                Sign In <ChevronDown className="w-3 h-3" />
+              </button>
+              <button onClick={() => navigate('/register')} className="px-4 py-2 text-sm bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg text-white font-medium">
+                Get Started
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ==================== HERO CAROUSEL ==================== */}
+      <div className="relative overflow-hidden w-full">
+        <div className="flex w-full" style={{ transform: `translateX(-${heroSlide * 100}%)`, transition: 'transform 700ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
+          {/* SLIDE 1 */}
+          <div className="min-w-full flex-shrink-0">
+            <div className="relative min-h-[500px] sm:min-h-[600px] lg:min-h-[650px]">
+              <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full mb-8 animate-fadeInUp">
+                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    <span className="text-purple-300 text-sm font-medium">Now with AI-Powered Matching</span>
+                  </div>
+                  <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-6 leading-tight animate-fadeInUp animation-delay-200">
+                    From Idea to Customers<br />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-size-200 animate-gradient">in 90 Days</span>
+                  </h1>
+                  <p className="text-lg sm:text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-10 animate-fadeInUp animation-delay-400">
+                    AI breaks down your GTM strategy. Experts execute it. You track results.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fadeInUp animation-delay-600">
+                    <button onClick={() => navigate('/register')} className="group relative px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 overflow-hidden">
+                      <span className="relative z-10 flex items-center justify-center gap-2">
+                        Start Your Project Free
+                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </button>
+                    <button className="px-8 py-4 border border-white/20 rounded-2xl text-white font-bold text-lg hover:bg-white/5 hover:border-white/40 transition-all flex items-center justify-center gap-2">
+                      <Play className="w-5 h-5" /> Watch Demo
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* SLIDE 2 - With Dynamic Word */}
+          <div className="min-w-full flex-shrink-0">
+            <div className="relative min-h-[500px] sm:min-h-[600px] lg:min-h-[650px]">
+              <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
+                <div className="flex justify-center mb-6">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full animate-fadeInUp">
+                    <Sparkles className="w-4 h-4 text-purple-400 animate-spin-slow" />
+                    <span className="text-purple-300 text-sm font-medium">Powered by AI + Human Expertise</span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-6 leading-tight animate-fadeInUp animation-delay-200">
+                    The AI{' '}
+                    <span className="inline-block min-w-[280px] sm:min-w-[350px] text-left">
+                      <span 
+                        key={dynamicWordIndex}
+                        className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 animate-wordSlide"
+                      >
+                        {dynamicWords[dynamicWordIndex]}
+                      </span>
+                    </span>
+                    <br />
+                    <span>Workspace</span>
+                  </h1>
+                  <p className="text-lg sm:text-xl text-gray-400 max-w-3xl mx-auto mb-10 animate-fadeInUp animation-delay-400">
+                    Transform your marketing with AI-powered insights and connect with expert humans when you need them
+                  </p>
+                  <button onClick={() => navigate('/register')} className="group relative px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 overflow-hidden animate-fadeInUp animation-delay-600">
+                    <span className="relative z-10 flex items-center gap-2">Get Started Free <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* Navigation */}
+        <button onClick={prevSlide} className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 rounded-full items-center justify-center transition-all hover:scale-110">
+          <ChevronLeft className="w-6 h-6 text-white" />
+        </button>
+        <button onClick={nextSlide} className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 rounded-full items-center justify-center transition-all hover:scale-110">
+          <ChevronRight className="w-6 h-6 text-white" />
+        </button>
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-40">
+          {[0, 1].map((index) => (
+            <button key={index} onClick={() => goToSlide(index)} className={`h-3 rounded-full transition-all duration-500 ${heroSlide === index ? 'w-12 bg-gradient-to-r from-purple-500 to-pink-500' : 'w-3 bg-white/30 hover:bg-white/50'}`} />
+          ))}
+        </div>
+      </div>
+
+      {/* ==================== VALUES & CHATBOT ==================== */}
+      <div className="relative py-20">
+        <div className="max-w-7xl mx-auto px-6">
+          {/* Values Pills */}
+          <div className="mb-20">
+            <div className="flex flex-wrap justify-center gap-3">
               {values.map((value, index) => (
                 <div
                   key={index}
-                  className="group px-6 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/20 transition-all duration-300 cursor-pointer"
+                  className="group px-4 py-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full hover:bg-purple-500/20 hover:border-purple-500/50 transition-all duration-300 cursor-pointer hover:scale-105 animate-fadeInUp"
+                  style={{ animationDelay: `${index * 100}ms` }}
                 >
-                  <div className="flex items-center gap-2 text-white">
-                    <span className="text-purple-300 group-hover:scale-110 transition-transform">
-                      {value.icon}
-                    </span>
-                    <span className="font-medium">{value.label}</span>
+                  <div className="flex items-center gap-2 text-white whitespace-nowrap">
+                    <span className="text-purple-400 group-hover:text-purple-300 transition-all">{value.icon}</span>
+                    <span className="font-medium text-sm">{value.label}</span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Widget 2: Auto-typed ChatBot */}
+          {/* Chatbot Widget */}
           <div className="mb-20">
             <div className="max-w-3xl mx-auto">
-              <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/20 rounded-2xl p-8 shadow-2xl">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <Sparkles className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-sm text-purple-300 mb-2 font-medium">Ask me anything...</div>
-                    <div className="text-lg text-white min-h-[60px] flex items-center">
-                      {currentQuestion}
-                      <span className="inline-block w-0.5 h-6 bg-purple-400 ml-1 animate-pulse"></span>
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl opacity-20 group-hover:opacity-40 blur-xl transition-opacity"></div>
+                <div className="relative bg-[#1a0a2e]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
+                  <div className="flex items-start gap-4">
+                    <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/25 animate-float">
+                      <Sparkles className="w-7 h-7 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm text-purple-400 mb-2 font-medium">Ask me anything...</div>
+                      <div className="text-xl text-white min-h-[60px] flex items-center">
+                        {currentQuestion}
+                        <span className="inline-block w-0.5 h-7 bg-purple-400 ml-1 animate-blink"></span>
+                      </div>
                     </div>
                   </div>
-                </div>
-                
-                {/* Quick Actions */}
-                <div className="mt-6 pt-6 border-t border-white/10">
-                  <div className="flex flex-wrap gap-2">
-                    <button className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 rounded-lg text-sm text-purple-200 transition-all">
-                      Content Strategy
-                    </button>
-                    <button 
-                      onClick={() => navigate('/expert-marketplace')}
-                      className="px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 rounded-lg text-sm text-blue-200 transition-all"
-                    >
-                      Find Expert
-                    </button>
-                    <button className="px-4 py-2 bg-pink-500/20 hover:bg-pink-500/30 border border-pink-500/30 rounded-lg text-sm text-pink-200 transition-all">
-                      Launch Plan
-                    </button>
+                  <div className="mt-6 pt-6 border-t border-white/10">
+                    <div className="flex flex-wrap gap-2">
+                      {['Content Strategy', 'Find Expert', 'Launch Plan', 'Growth Ops'].map((btn, i) => (
+                        <button key={i} className={`px-3 py-1.5 rounded-lg text-xs transition-all hover:scale-105 whitespace-nowrap ${btn === 'Find Expert' ? 'bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300' : 'bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300'}`}>
+                          {btn}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Widget 3: Expert Marketplace */}
+          {/* Video Demo */}
+          <div className="mb-8">
+            <div className="relative max-w-4xl mx-auto group">
+              <div className="absolute -inset-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl opacity-20 group-hover:opacity-30 blur-2xl transition-opacity"></div>
+              <div className="relative rounded-3xl overflow-hidden cursor-pointer shadow-2xl border border-white/10">
+                <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200&h=600&fit=crop" alt="Platform Demo" className="w-full h-auto group-hover:scale-105 transition-transform duration-700" />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-all flex items-center justify-center">
+                  <div className="w-24 h-24 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:scale-110 transition-transform border border-white/20">
+                    <Play className="w-12 h-12 text-white ml-1" fill="white" />
+                  </div>
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
+                  <p className="text-white font-semibold text-lg">Watch our 90-second explainer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ==================== MARKETPLACE SECTION ==================== */}
+      <div className="relative py-20">
+        <div className="max-w-7xl mx-auto px-6">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              YOUR AI + Human Expert <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Marketplace</span>
+            </h2>
+            <p className="text-gray-400 text-xl max-w-2xl mx-auto"></p>
+          </div>
+
+          {/* Quote / Intro Text - Before Top Projects */}
+          <div className="mb-12">
+            <p className="text-gray-300 text-lg max-w-full">Connect with top Go-To-Market professionals who understand your needs & have done it before.</p>
+          </div>
+
+          {/* Section 1: Top Projects */}
+          <div className="mb-20">
+            <div className="flex items-center justify-between mb-10">
+              <h3 className="text-3xl font-bold text-white">Top Projects</h3>
+              <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all hover:gap-3 group">
+                View All <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {topProjects.map((project, index) => (
+                <div 
+                  key={project.id} 
+                  className="group relative animate-fadeInUp"
+                  style={{ animationDelay: `${index * 150}ms` }}
+                >
+                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 rounded-3xl opacity-0 group-hover:opacity-100 blur-xl transition-all duration-500"></div>
+                  <div className="relative bg-[#1a0a2e]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 hover:border-purple-500/50 transition-all duration-300 h-full group-hover:translate-y-[-8px]">
+                    <div className={`w-16 h-16 bg-gradient-to-br ${project.color} rounded-2xl flex items-center justify-center mb-6 text-white group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
+                      {project.icon}
+                    </div>
+                    <h4 className="text-2xl font-bold text-white mb-3">{project.title}</h4>
+                    <p className="text-gray-400 mb-6">{project.description}</p>
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {project.features.map((feature, idx) => (
+                        <span key={idx} className="px-3 py-1.5 bg-white/5 border border-white/10 text-gray-300 text-sm rounded-full">{feature}</span>
+                      ))}
+                    </div>
+                    <button 
+                      onClick={() => {
+                        if (project.id === 1) {
+                          navigate('/leads');
+                        }
+                      }}
+                      className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl text-white font-semibold transition-all hover:shadow-lg hover:shadow-purple-500/25 flex items-center justify-center gap-2"
+                    >
+                      <Rocket className="w-5 h-5" />
+                      Launch
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Section 2: Top Regional Talent */}
           <div>
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">
-                YOUR AI + Human Expert Marketplace
-              </h2>
-              <p className="text-gray-300 text-lg">
-                Connect with top marketing professionals who understand your needs
-              </p>
+            <div className="flex items-center justify-between mb-10">
+              <h3 className="text-3xl font-bold text-white flex items-center gap-3">
+                <div className="w-10 h-10 bg-purple-500/20 rounded-xl flex items-center justify-center">
+                  <MapPin className="w-5 h-5 text-purple-400" />
+                </div>
+                Top Regional Talent for Your Market
+              </h3>
+              <button onClick={() => navigate('/experts')} className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all hover:gap-3 group">
+                View All Experts <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {experts.map((expert, index) => (
-                <div
-                  key={index}
-                  className="group bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 hover:bg-white/15 hover:border-white/30 transition-all duration-300 hover:scale-105 hover:shadow-2xl"
+                <div 
+                  key={index} 
+                  className="group relative animate-fadeInUp"
+                  style={{ animationDelay: `${index * 100}ms` }}
                 >
-                  {/* Badge */}
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="px-3 py-1 bg-gradient-to-r from-yellow-400/20 to-orange-400/20 border border-yellow-400/30 rounded-full">
-                      <span className="text-yellow-300 text-xs font-medium flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-current" />
-                        {expert.badge}
-                      </span>
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm"></div>
+                  <div className="relative bg-[#1a0a2e] border border-white/10 rounded-2xl p-6 transition-all duration-300 group-hover:border-transparent">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="px-3 py-1.5 bg-yellow-500/10 border border-yellow-500/30 rounded-full">
+                        <span className="text-yellow-400 text-xs font-medium flex items-center gap-1">
+                          <Star className="w-3 h-3 fill-current" />{expert.badge}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                        <span className="text-white font-semibold">{expert.rating}</span>
+                        <span className="text-gray-500 text-sm">({expert.reviews})</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1 text-yellow-300">
-                      <Star className="w-4 h-4 fill-current" />
-                      <span className="text-white font-medium">{expert.rating}</span>
-                      <span className="text-gray-400 text-sm">({expert.reviews})</span>
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className={`w-14 h-14 bg-gradient-to-br ${expert.color} rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
+                        <span className="text-white font-bold text-lg">{expert.avatar}</span>
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-white">{expert.name}</h3>
+                        <p className="text-purple-400 text-sm">{expert.role}</p>
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Avatar */}
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className={`w-16 h-16 bg-gradient-to-br ${expert.color} rounded-full flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                      <span className="text-white font-bold text-xl">{expert.avatar}</span>
+                    <p className="text-gray-400 text-sm mb-4">{expert.expertise}</p>
+                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                      <div>
+                        <div className="text-xs text-gray-500">Starting at</div>
+                        <div className="text-xl font-bold text-white">{expert.hourlyRate}</div>
+                      </div>
+                      <button className="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl text-white font-medium transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25">
+                        Connect
+                      </button>
                     </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-white">{expert.name}</h3>
-                      <p className="text-purple-300 text-sm">{expert.role}</p>
-                    </div>
-                  </div>
-
-                  {/* Expertise */}
-                  <p className="text-gray-300 text-sm mb-4 line-clamp-2">
-                    {expert.expertise}
-                  </p>
-
-                  {/* Footer */}
-                  <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                    <div>
-                      <div className="text-sm text-gray-400">Starting at</div>
-                      <div className="text-lg font-bold text-white">{expert.hourlyRate}</div>
-                    </div>
-                    <button className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-white font-medium transition-all group-hover:scale-105 shadow-lg">
-                      Connect
-                    </button>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* View All Button */}
             <div className="text-center mt-12">
-              <button 
-                onClick={() => navigate('/experts')}
-                className="px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white font-medium hover:bg-white/20 transition-all hover:scale-105 inline-flex items-center gap-2 shadow-lg"
-              >
-                <Users className="w-5 h-5" />
-                View All Experts
+              <button onClick={() => navigate('/experts')} className="px-10 py-4 bg-white/5 backdrop-blur-sm border border-white/20 rounded-2xl text-white font-semibold hover:bg-white/10 hover:border-white/30 transition-all inline-flex items-center gap-3 hover:scale-105">
+                <Users className="w-5 h-5" /> View All Experts
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom CTA */}
-      <div className="relative max-w-7xl mx-auto px-6 py-16">
-        <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 backdrop-blur-sm border border-white/20 rounded-3xl p-12 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Ready to transform your marketing?
-          </h2>
-          <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-            Start with AI-powered insights and scale with human expertise when you need it
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <button 
-              onClick={() => navigate('/onboarding/welcome')}
-              className="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl text-white font-bold text-lg transition-all hover:scale-105 shadow-xl"
-            >
-              Get Started Free
-            </button>
-            <button className="px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 rounded-xl text-white font-bold text-lg transition-all hover:scale-105">
-              Book a Demo
-            </button>
+      {/* Pain Points */}
+      <section className="py-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {painPoints.map((point, index) => (
+              <div 
+                key={index} 
+                className="group relative animate-fadeInUp"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
+                <div className="relative bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-purple-500/30 transition-all h-full">
+                  <h3 className="text-xl font-bold text-white mb-3">{point.problem}</h3>
+                  <div className="h-1 w-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mb-4"></div>
+                  <p className="text-gray-400">{point.solution}</p>
+                </div>
+              </div>
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* Platform Capabilities */}
+      <section className="py-20 px-6">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-4xl font-bold text-white text-center mb-4">Platform Capabilities</h2>
+          <p className="text-gray-400 text-center mb-12 text-lg">Everything you need to execute your go-to-market strategy</p>
+          <div className="space-y-4">
+            {capabilities.map((cap, index) => (
+              <div 
+                key={cap.id} 
+                className="group bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all animate-fadeInUp"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <button onClick={() => toggleAccordion(cap.id)} className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-all">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-purple-500/25">
+                      {cap.id === 'ai-planning' && <Zap className="w-7 h-7 text-white" />}
+                      {cap.id === 'expert-marketplace' && <Users className="w-7 h-7 text-white" />}
+                      {cap.id === 'workspace' && <Briefcase className="w-7 h-7 text-white" />}
+                      {cap.id === 'integrations' && <Target className="w-7 h-7 text-white" />}
+                    </div>
+                    <div className="text-left">
+                      <h3 className="text-xl font-bold text-white">{cap.title}</h3>
+                      <p className="text-gray-400">{cap.description}</p>
+                    </div>
+                  </div>
+                  <ChevronDown className={`w-6 h-6 text-purple-400 transition-transform duration-300 ${openAccordion === cap.id ? 'rotate-180' : ''}`} />
+                </button>
+                <div className={`overflow-hidden transition-all duration-300 ${openAccordion === cap.id ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                  <div className="p-6 pt-0 border-t border-white/10">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {cap.deliverables.map((item, idx) => (
+                        <div key={idx} className="flex items-center gap-3 text-gray-300">
+                          <Check className="w-5 h-5 text-green-400 flex-shrink-0" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Use Cases */}
+      <section className="py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold text-white text-center mb-12">Solutions for Every Stage</h2>
+          <div className="flex justify-center gap-4 mb-10 flex-wrap">
+            {Object.entries(useCases).map(([key, stage]) => (
+              <button 
+                key={key} 
+                onClick={() => setActiveTab(key)} 
+                className={`px-8 py-4 rounded-xl font-semibold transition-all ${activeTab === key ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25' : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/10'}`}
+              >
+                {stage.title}
+              </button>
+            ))}
+          </div>
+          <div className="bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-3xl p-8">
+            <div className="space-y-8">
+              <div>
+                <h3 className="text-xl font-bold text-white mb-4">Typical Challenges</h3>
+                <ul className="space-y-3">
+                  {currentStage.challenges.map((c, i) => (
+                    <li key={i} className="flex items-start gap-3 text-gray-300">
+                      <X className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />{c}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-white mb-4">Recommended Experts</h3>
+                <div className="flex flex-wrap gap-3">
+                  {currentStage.experts.map((e, i) => (
+                    <span key={i} className="px-5 py-2.5 bg-purple-500/10 border border-purple-500/30 rounded-xl text-purple-300 font-medium">{e}</span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-white mb-4">90-Day Plan</h3>
+                <p className="text-gray-300 text-lg">{currentStage.plan}</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-white mb-4">Expected Outcomes</h3>
+                <p className="text-green-400 font-semibold text-lg">{currentStage.outcomes}</p>
+              </div>
+              <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 group">
+                Read Case Study: {currentStage.caseStudy} <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Expert Categories */}
+      <section className="py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold text-white text-center mb-12">Expert Categories</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {expertCategories.map((cat, i) => (
+              <div 
+                key={i} 
+                className="group relative cursor-pointer animate-fadeInUp"
+                style={{ animationDelay: `${i * 100}ms` }}
+              >
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-sm"></div>
+                <div className="relative bg-[#1a0a2e] border border-white/10 rounded-2xl p-6 group-hover:border-transparent transition-all">
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-lg">
+                      {cat.icon}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white">{cat.name}</h3>
+                      <p className="text-gray-400">{cat.count}</p>
+                    </div>
+                  </div>
+                  <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 group-hover:gap-3 transition-all">
+                    See Experts <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold text-white text-center mb-12">Trusted by Growing Businesses</h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="group relative animate-fadeInUp" style={{ animationDelay: `${i * 150}ms` }}>
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/30 to-pink-500/30 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
+                <div className="relative bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-purple-500/30 transition-all">
+                  <div className="flex items-center gap-1 mb-4">
+                    {[1, 2, 3, 4, 5].map((s) => (<Star key={s} className="w-5 h-5 text-yellow-400 fill-current" />))}
+                  </div>
+                  <p className="text-gray-300 mb-6">"This platform transformed how we execute our marketing. From zero to 500 customers in 90 days!"</p>
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl"></div>
+                    <div>
+                      <p className="font-semibold text-white">Sarah Johnson</p>
+                      <p className="text-sm text-gray-400">CEO, TechStartup</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold text-white text-center mb-4">Transparent Pricing</h2>
+          <p className="text-gray-400 text-center mb-12 text-lg">No hidden fees. Pay for results.</p>
+          <div className="grid md:grid-cols-3 gap-6">
+            {pricingTiers.map((tier, i) => (
+              <div key={i} className={`group relative animate-fadeInUp ${tier.popular ? 'z-10' : ''}`} style={{ animationDelay: `${i * 150}ms` }}>
+                {tier.popular && <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl blur-lg opacity-50"></div>}
+                <div className={`relative bg-[#1a0a2e] border rounded-3xl p-8 h-full ${tier.popular ? 'border-purple-500' : 'border-white/10 hover:border-purple-500/30'} transition-all`}>
+                  {tier.popular && <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white text-sm font-semibold">Most Popular</div>}
+                  <div className="text-center mb-8">
+                    <h3 className="text-2xl font-bold text-white mb-2">{tier.name}</h3>
+                    <p className="text-gray-400 mb-6">{tier.description}</p>
+                    <div>
+                      <span className="text-5xl font-bold text-white">{tier.price}</span>
+                      <span className="text-gray-400">{tier.period}</span>
+                    </div>
+                  </div>
+                  <ul className="space-y-4 mb-8">
+                    {tier.features.map((f, idx) => (
+                      <li key={idx} className="flex items-start gap-3 text-gray-300">
+                        <Check className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />{f}
+                      </li>
+                    ))}
+                  </ul>
+                  <button onClick={() => navigate('/register')} className={`w-full py-4 rounded-xl font-semibold transition-all ${tier.popular ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:shadow-lg hover:shadow-purple-500/25' : 'bg-white/5 hover:bg-white/10 text-white border border-white/20'}`}>
+                    {tier.cta}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-20 px-6">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-white text-center mb-12">Frequently Asked Questions</h2>
+          <div className="space-y-4">
+            {faqs.map((faq, i) => (
+              <div key={i} className="bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all">
+                <button onClick={() => toggleFAQ(i)} className="w-full p-6 flex items-center justify-between hover:bg-white/5 text-left transition-all">
+                  <span className="font-semibold text-white text-lg">{faq.question}</span>
+                  <ChevronDown className={`w-6 h-6 text-purple-400 transition-transform duration-300 ${openFAQ === i ? 'rotate-180' : ''}`} />
+                </button>
+                <div className={`overflow-hidden transition-all duration-300 ${openFAQ === i ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'}`}>
+                  <div className="p-6 pt-0 border-t border-white/10">
+                    <p className="text-gray-300">{faq.answer}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <div className="max-w-7xl mx-auto px-6 py-20">
+        <div className="relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl opacity-30 group-hover:opacity-50 blur-xl transition-opacity"></div>
+          <div className="relative bg-[#1a0a2e]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-16 text-center">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Ready to transform your marketing?</h2>
+            <p className="text-gray-400 mb-10 max-w-2xl mx-auto text-xl">Start with AI-powered insights and scale with human expertise when you need it</p>
+            <div className="flex flex-wrap justify-center gap-6">
+              <button onClick={() => navigate('/onboarding/welcome')} className="group px-10 py-5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30">
+                <span className="flex items-center gap-2">Get Started Free <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
+              </button>
+              <button className="px-10 py-5 bg-white/5 backdrop-blur-sm border border-white/20 hover:bg-white/10 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105">
+                Book a Demo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-16 pt-8 border-t border-white/10">
+          <div className="flex flex-wrap justify-center gap-8 text-sm">
+            {['Features', 'Pricing', 'Preferences', 'Support & Help', 'Legal & Compliance', 'Terms of Service', 'Privacy Policy'].map((link, i) => (
+              <a key={i} href="#" className="text-gray-400 hover:text-white transition-colors">{link}</a>
+            ))}
+          </div>
+          <p className="text-center text-gray-500 text-sm mt-6">© 2024 Karya-AI. All rights reserved.</p>
         </div>
       </div>
 
-      {/* CSS for animations */}
+      {/* Animation Styles */}
       <style>{`
-        @keyframes blob {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
+        @keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(30px, -50px) scale(1.1); } 66% { transform: translate(-20px, 20px) scale(0.9); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes pulse-slow { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.05); } }
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes wordSlide { 
+          0% { opacity: 0; transform: translateY(20px); } 
+          10% { opacity: 1; transform: translateY(0); } 
+          90% { opacity: 1; transform: translateY(0); } 
+          100% { opacity: 0; transform: translateY(-20px); } 
         }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-        @keyframes slideInRight {
-          0% {
-            transform: translateX(-50px);
-            opacity: 0;
-          }
-          100% {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-        .animate-slideInRight {
-          animation: slideInRight 0.5s ease-out forwards;
-        }
+        
+        .animate-blob { animation: blob 7s infinite; }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; opacity: 0; }
+        .animate-slideDown { animation: slideDown 0.3s ease-out; }
+        .animate-gradient { animation: gradient 3s ease infinite; background-size: 200% 200%; }
+        .animate-blink { animation: blink 1s step-end infinite; }
+        .animate-pulse-slow { animation: pulse-slow 4s ease-in-out infinite; }
+        .animate-spin-slow { animation: spin-slow 8s linear infinite; }
+        .animate-wordSlide { animation: wordSlide 2s ease-in-out; }
+        
+        .animation-delay-200 { animation-delay: 200ms; }
+        .animation-delay-400 { animation-delay: 400ms; }
+        .animation-delay-600 { animation-delay: 600ms; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+        
+        .bg-size-200 { background-size: 200% 200%; }
       `}</style>
     </div>
   );

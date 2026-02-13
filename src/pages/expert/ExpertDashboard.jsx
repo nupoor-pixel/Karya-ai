@@ -434,7 +434,7 @@ function ExpertDashboard() {
               <div className="w-9 h-9 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
-              <span className="text-lg font-bold text-white hidden sm:block">AI Workspace</span>
+              <span className="text-lg font-bold text-white hidden sm:block">Karya-AI</span>
             </Link>
           </div>
 

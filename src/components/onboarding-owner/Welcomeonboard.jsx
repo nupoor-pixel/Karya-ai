@@ -155,7 +155,7 @@ function WelcomeOnboard() {
             <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
               <Sparkles className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-white">AI Workspace</span>
+            <span className="text-2xl font-bold text-white">Karya-AI</span>
           </div>
           <h1 className="text-5xl font-bold text-white mb-3">
             Getting Started

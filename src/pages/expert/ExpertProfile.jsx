@@ -508,7 +508,7 @@ function ExpertProfile() {
                 <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-white" />
                 </div>
-                <span className="text-lg font-bold text-white hidden sm:block">AI Workspace</span>
+                <span className="text-lg font-bold text-white hidden sm:block">Karya-AI</span>
               </Link>
             </div>
 

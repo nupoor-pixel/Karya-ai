@@ -1,6 +1,8 @@
 // App.jsx
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './App.css';
+import './styles/preferences.css';
+import { PreferencesProvider } from './contexts/PreferencesContext';
 
 // Pages
 import HomePage from './pages/HomePage.jsx';
@@ -27,6 +29,12 @@ import BusinessDashboard from './pages/owner/BusinessDashboard.jsx';
 import ExpertDashboard from './pages/expert/ExpertDashboard.jsx';
 import ProjectWorkspace from './pages/owner/ProjectWorkspace.jsx';
 import KnowledgeBase from './pages/owner/KnowledgeBase.jsx';
+import LegalCompliance from './pages/LegalCompliance.jsx';
+import SupportHelp from './pages/SupportHelp.jsx';
+import Preferences from './pages/Preferences.jsx';
+import PreferencesTest from './pages/PreferencesTest.jsx';
+import LeadsDashboard from './components/leads/LeadsDashboard.jsx';
+import LeadsSearch from './components/leads/LeadsSearch.jsx';
 
 const DebugNotFound = () => {
   const loc = useLocation();
@@ -46,10 +54,11 @@ const DebugNotFound = () => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<HomePage />} />
+    <PreferencesProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/business-landing" element={<BusinessLanding />} />
@@ -57,8 +66,12 @@ function App() {
         <Route path="/business-dashboard" element={<BusinessDashboard />} />
          <Route path="/knowledge-base" element={<KnowledgeBase />} />
         <Route path="/business-dashboard/project-workspace/:projectId" element={<ProjectWorkspace />} />
+        <Route path="/legal-compliance" element={<LegalCompliance />} />
+        <Route path="/support-help" element={<SupportHelp />} />
+        <Route path="/preferences" element={<Preferences />} />
+        <Route path="/preferences-test" element={<PreferencesTest />} />
         <Route path="/expert-dashboard" element={<ExpertDashboard />} />
-
+        
 
         
 
@@ -83,9 +96,13 @@ function App() {
         <Route path="/expert-profile/:expertId" element={<ExpertProfile />} />
         <Route path="/expert-profile/:expertId/case-study/:caseStudyId" element={<CaseStudyDetail />} />
 
+       
 
 
 
+        {/* Leads Routes */}
+        <Route path="/leads" element={<LeadsDashboard />} />
+        <Route path="/leads/search" element={<LeadsSearch />} />
 
         {/* Protected Routes - Require Authentication
         <Route element={<ProtectedRoute />}>
@@ -104,6 +121,7 @@ function App() {
         <Route path="*" element={<Navigate to="/404" replace />} /> */}
       </Routes>
     </BrowserRouter>
+    </PreferencesProvider>
   );
 }
 

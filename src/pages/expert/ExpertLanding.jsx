@@ -241,7 +241,7 @@ function ExpertLanding() {
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
                 <Zap className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">AI Workspace</span>
+              <span className="text-xl font-bold text-white">Karya-AI</span>
             </div>
             <div className="flex items-center gap-4">
               <button onClick={() => navigate('/login?role=expert')} className="px-6 py-2 text-white hover:text-blue-300 font-medium transition-colors">Sign In</button>
@@ -684,9 +684,9 @@ function ExpertLanding() {
             <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
               <Zap className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold text-white">AI Workspace</span>
+            <span className="text-xl font-bold text-white">Karya-AI</span>
           </div>
-          <p className="text-gray-400">© 2026 AI Workspace. All rights reserved.</p>
+          <p className="text-gray-400">© 2026 Karya-AI. All rights reserved.</p>
         </div>
       </footer>
 

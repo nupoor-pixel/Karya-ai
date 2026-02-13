@@ -73,7 +73,7 @@ function Login() {
             <div className={`w-12 h-12 bg-gradient-to-br ${currentRole.gradient} rounded-xl flex items-center justify-center`}>
               {currentRole.icon}
             </div>
-            <span className="text-2xl font-bold text-white">AI Workspace</span>
+            <span className="text-2xl font-bold text-white">Karya-AI</span>
           </Link>
           <h1 className="text-3xl font-bold text-white mb-2">{currentRole.title}</h1>
           <p className="text-gray-400">{currentRole.subtitle}</p>
