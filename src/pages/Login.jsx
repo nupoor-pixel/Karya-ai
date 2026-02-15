@@ -1,61 +1,89 @@
 // pages/Login.jsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, Sparkles, Eye, EyeOff, ArrowRight, Briefcase, Users } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Briefcase, Users, AlertCircle } from 'lucide-react';
+
+// Constants
+const ROLES = {
+  OWNER: 'owner',
+  EXPERT: 'expert'
+};
+
+const ROLE_CONFIG = {
+  [ROLES.OWNER]: {
+    title: 'Business Owner Login',
+    subtitle: 'Sign in to manage your marketing workspace',
+    icon: Briefcase,
+    gradient: 'from-purple-500 to-pink-500',
+    route: '/onboarding-owner/welcome'
+  },
+  [ROLES.EXPERT]: {
+    title: 'Expert Login',
+    subtitle: 'Sign in to connect with businesses',
+    icon: Users,
+    gradient: 'from-blue-500 to-cyan-500',
+    route: '/onboarding-expert/profile-setup'
+  }
+};
 
 function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const role = searchParams.get('role') || 'owner'; // Default to 'owner' if no role specified
+  const role = searchParams.get('role') || ROLES.OWNER;
   
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setIsLoading(true);
     
-    // TODO: Implement actual authentication logic
-    // Store role along with authentication
-    localStorage.setItem('isAuthenticated', 'true');
-    localStorage.setItem('userRole', role);
-    
-    // Route based on role
-    if (role === 'expert') {
-      // Expert goes directly to expert onboarding
-      navigate('/onboarding-expert/profile-setup');
-    } else {
-      // Owner goes to welcome onboard first
-      navigate('/onboarding-owner/welcome');
+    try {
+      // TODO: Replace with your actual API endpoint
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ ...formData, role })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Invalid credentials');
+      }
+      
+      const data = await response.json();
+      
+      // Navigate based on verified role from server
+      navigate(ROLE_CONFIG[data.user.role].route);
+      
+    } catch (err) {
+      setError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleChange = (e) => {
+    setError('');
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
   };
 
-  // Role configuration
-  const roleConfig = {
-    owner: {
-      title: 'Business Owner Login',
-      subtitle: 'Sign in to manage your marketing workspace',
-      icon: <Briefcase className="w-6 h-6 text-white" />,
-      gradient: 'from-purple-500 to-pink-500'
-    },
-    expert: {
-      title: 'Expert Login',
-      subtitle: 'Sign in to connect with businesses',
-      icon: <Users className="w-6 h-6 text-white" />,
-      gradient: 'from-blue-500 to-cyan-500'
-    }
+  const handleSocialLogin = (provider) => {
+    // TODO: Implement social login logic
+    console.log(`Login with ${provider}`);
   };
 
-  const currentRole = roleConfig[role] || roleConfig.owner;
+  const currentRole = ROLE_CONFIG[role] || ROLE_CONFIG[ROLES.OWNER];
+  const Icon = currentRole.icon;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-6">
@@ -71,7 +99,7 @@ function Login() {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
             <div className={`w-12 h-12 bg-gradient-to-br ${currentRole.gradient} rounded-xl flex items-center justify-center`}>
-              {currentRole.icon}
+              <Icon className="w-6 h-6 text-white" />
             </div>
             <span className="text-2xl font-bold text-white">Karya-AI</span>
           </Link>
@@ -81,9 +109,9 @@ function Login() {
           {/* Role Switcher */}
           <div className="mt-4 flex items-center justify-center gap-2">
             <button
-              onClick={() => navigate('/login?role=owner')}
+              onClick={() => navigate(`/login?role=${ROLES.OWNER}`)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                role === 'owner'
+                role === ROLES.OWNER
                   ? 'bg-purple-500/20 text-purple-300 border border-purple-500/50'
                   : 'text-gray-400 hover:text-white'
               }`}
@@ -91,9 +119,9 @@ function Login() {
               Business Owner
             </button>
             <button
-              onClick={() => navigate('/login?role=expert')}
+              onClick={() => navigate(`/login?role=${ROLES.EXPERT}`)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                role === 'expert'
+                role === ROLES.EXPERT
                   ? 'bg-blue-500/20 text-blue-300 border border-blue-500/50'
                   : 'text-gray-400 hover:text-white'
               }`}
@@ -105,10 +133,18 @@ function Login() {
 
         {/* Login Form */}
         <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-8 shadow-2xl">
+          {/* Error Message */}
+          {error && (
+            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-red-300">{error}</p>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
                 Email Address
               </label>
               <div className="relative">
@@ -116,20 +152,23 @@ function Login() {
                   <Mail className="w-5 h-5 text-gray-400" />
                 </div>
                 <input
+                  id="email"
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all"
+                  disabled={isLoading}
+                  className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   placeholder="you@example.com"
                   required
+                  autoComplete="email"
                 />
               </div>
             </div>
 
             {/* Password Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-2">
                 Password
               </label>
               <div className="relative">
@@ -137,18 +176,23 @@ function Login() {
                   <Lock className="w-5 h-5 text-gray-400" />
                 </div>
                 <input
+                  id="password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all"
+                  disabled={isLoading}
+                  className="w-full pl-12 pr-12 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   placeholder="••••••••"
                   required
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-white transition-colors"
+                  disabled={isLoading}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-white transition-colors disabled:opacity-50"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -161,25 +205,36 @@ function Login() {
 
             {/* Remember Me & Forgot Password */}
             <div className="flex items-center justify-between">
-              <label className="flex items-center cursor-pointer">
+              <label htmlFor="remember" className="flex items-center cursor-pointer">
                 <input
+                  id="remember"
                   type="checkbox"
                   className="w-4 h-4 rounded border-white/20 bg-white/5 text-purple-500 focus:ring-2 focus:ring-purple-500/50"
                 />
                 <span className="ml-2 text-sm text-gray-300">Remember me</span>
               </label>
-              <a href="#" className="text-sm text-purple-400 hover:text-purple-300 transition-colors">
+              <Link to="/forgot-password" className="text-sm text-purple-400 hover:text-purple-300 transition-colors">
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             {/* Submit Button */}
             <button
               type="submit"
-              className={`w-full py-3 bg-gradient-to-r ${currentRole.gradient} hover:opacity-90 rounded-xl text-white font-semibold transition-all hover:scale-105 shadow-lg flex items-center justify-center gap-2`}
+              disabled={isLoading}
+              className={`w-full py-3 bg-gradient-to-r ${currentRole.gradient} hover:opacity-90 rounded-xl text-white font-semibold transition-all hover:scale-105 shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`}
             >
-              Sign In as {role === 'expert' ? 'Expert' : 'Owner'}
-              <ArrowRight className="w-5 h-5" />
+              {isLoading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign In as {role === ROLES.EXPERT ? 'Expert' : 'Owner'}
+                  <ArrowRight className="w-5 h-5" />
+                </>
+              )}
             </button>
 
             {/* Divider */}
@@ -194,9 +249,12 @@ function Login() {
 
             {/* Social Login Buttons */}
             <div className="grid grid-cols-2 gap-4">
+              {/* Google Login */}
               <button
                 type="button"
-                className="py-3 px-4 bg-white/5 border border-white/10 rounded-xl text-white font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+                onClick={() => handleSocialLogin('google')}
+                disabled={isLoading}
+                className="py-3 px-4 bg-white/5 border border-white/10 rounded-xl text-white font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -206,14 +264,18 @@ function Login() {
                 </svg>
                 Google
               </button>
+
+              {/* LinkedIn Login */}
               <button
                 type="button"
-                className="py-3 px-4 bg-white/5 border border-white/10 rounded-xl text-white font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+                onClick={() => handleSocialLogin('linkedin')}
+                disabled={isLoading}
+                className="py-3 px-4 bg-white/5 border border-white/10 rounded-xl text-white font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
                 </svg>
-                GitHub
+                LinkedIn
               </button>
             </div>
           </form>

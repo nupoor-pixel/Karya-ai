@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Sparkles, TrendingUp, Target, Zap, Users, MessageSquare, Search, Star, Award,
   Play, ChevronDown, ChevronRight, Check, Briefcase, ArrowRight, X, Globe, Rocket,
-  ChevronLeft, Package, UserCheck, MapPin
+  ChevronLeft, Package, UserCheck, MapPin, Menu, FileText
 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 
@@ -19,6 +19,7 @@ function HomePage() {
   const [showSignInDropdown, setShowSignInDropdown] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [dynamicWordIndex, setDynamicWordIndex] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const signInRef = useRef(null);
 
   // Dynamic words for Slide 2
@@ -67,10 +68,11 @@ function HomePage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Continuous carousel - smoother rotation
   useEffect(() => {
     const heroTimer = setInterval(() => {
       setHeroSlide((prev) => (prev + 1) % 2);
-    }, 5000);
+    }, 4000); // Consistent 4 second interval
     return () => clearInterval(heroTimer);
   }, []);
 
@@ -184,6 +186,22 @@ function HomePage() {
     { question: 'How do payments work?', answer: 'We use milestone-based payments. Funds are held in escrow and released only when you approve deliverables.' }
   ];
 
+  // UPDATED: Removed Home, For Business, and Marketplace from navbar
+  const navLinks = [
+    { label: 'Features', path: '/features', icon: <Zap className="w-4 h-4" /> },
+    { label: 'Pricing', path: '/pricing', icon: <FileText className="w-4 h-4" /> },
+  ];
+
+  const footerLinks = [
+    { label: 'Features', path: '/features' },
+    { label: 'Pricing', path: '/pricing' },
+    { label: 'Preferences', path: '/preferences' },
+    { label: 'Support & Help', path: '/support-help' },
+    { label: 'Legal & Compliance', path: '/legal-compliance' },
+    { label: 'Terms of Service', path: '/terms' },
+    { label: 'Privacy Policy', path: '/privacy' },
+  ];
+
   const toggleAccordion = (section) => setOpenAccordion(openAccordion === section ? null : section);
   const toggleFAQ = (index) => setOpenFAQ(openFAQ === index ? null : index);
   const currentStage = useCases[activeTab];
@@ -211,8 +229,9 @@ function HomePage() {
 
       {/* ==================== NAVIGATION HEADER ==================== */}
       <div className="relative z-50">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
           <div className="flex items-center justify-between">
+            {/* Logo */}
             <Link to="/" className="flex items-center gap-2 group">
               <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg shadow-purple-500/25">
                 <Sparkles className="w-5 h-5 text-white" />
@@ -220,14 +239,26 @@ function HomePage() {
               <span className="text-lg md:text-xl font-bold text-white group-hover:text-purple-300 transition-colors">Karya-AI</span>
             </Link>
 
-            <div className="hidden md:flex items-center gap-6">
-              <Link to="/features" className="text-gray-300 hover:text-white font-medium transition-all hover:scale-105">Features</Link>
-              <Link to="/pricing" className="text-gray-300 hover:text-white font-medium transition-all hover:scale-105">Pricing</Link>
-              <div className="w-px h-6 bg-white/20"></div>
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link, i) => (
+                <Link
+                  key={i}
+                  to={link.path}
+                  className="px-4 py-2 text-gray-300 hover:text-white font-medium transition-all hover:bg-white/5 rounded-lg flex items-center gap-2"
+                >
+                  {link.icon}
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Auth Buttons */}
+            <div className="hidden md:flex items-center gap-3">
               <div className="relative" ref={signInRef}>
                 <button
                   onClick={() => setShowSignInDropdown(!showSignInDropdown)}
-                  className="px-5 py-2.5 text-white font-medium transition-all border border-white/20 rounded-xl hover:border-purple-500/50 hover:bg-purple-500/10 flex items-center gap-2 group"
+                  className="px-4 py-2 text-white font-medium transition-all border border-white/20 rounded-xl hover:border-purple-500/50 hover:bg-purple-500/10 flex items-center gap-2 group"
                 >
                   Sign In
                   <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${showSignInDropdown ? 'rotate-180' : ''}`} />
@@ -235,7 +266,7 @@ function HomePage() {
                 {showSignInDropdown && (
                   <div className="absolute right-0 mt-3 w-56 bg-[#1a0a2e]/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 overflow-hidden animate-slideDown">
                     <button
-                      onClick={() => { navigate('/login?role=business'); setShowSignInDropdown(false); }}
+                      onClick={() => { navigate('/login?role=owner'); setShowSignInDropdown(false); }}
                       className="w-full px-4 py-4 text-left text-white hover:bg-purple-500/20 flex items-center gap-3 transition-all group"
                     >
                       <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -263,157 +294,227 @@ function HomePage() {
               </div>
               <button
                 onClick={() => navigate('/register')}
-                className="relative px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white font-medium transition-all hover:scale-105 hover:shadow-xl hover:shadow-purple-500/25 group overflow-hidden"
+                className="relative px-5 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white font-medium transition-all hover:scale-105 hover:shadow-xl hover:shadow-purple-500/25 group overflow-hidden"
               >
                 <span className="relative z-10">Get Started</span>
                 <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
               </button>
             </div>
 
-            {/* Mobile Navigation */}
-            <div className="flex md:hidden items-center gap-2">
-              <button
-                onClick={() => setShowSignInDropdown(!showSignInDropdown)}
-                className="px-3 py-2 text-sm text-white font-medium border border-white/20 rounded-lg flex items-center gap-1"
-              >
-                Sign In <ChevronDown className="w-3 h-3" />
-              </button>
-              <button onClick={() => navigate('/register')} className="px-4 py-2 text-sm bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg text-white font-medium">
-                Get Started
-              </button>
-            </div>
+            {/* Mobile Menu Button */}
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-2 text-white hover:bg-white/10 rounded-lg"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
           </div>
+
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="lg:hidden mt-4 py-4 border-t border-white/10 animate-slideDown">
+              <nav className="flex flex-col gap-2">
+                {navLinks.map((link, i) => (
+                  <Link
+                    key={i}
+                    to={link.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-4 py-3 text-gray-300 hover:text-white font-medium transition-all hover:bg-white/5 rounded-lg flex items-center gap-3"
+                  >
+                    {link.icon}
+                    {link.label}
+                  </Link>
+                ))}
+                <div className="flex gap-2 mt-4 pt-4 border-t border-white/10">
+                  <button
+                    onClick={() => { navigate('/login'); setMobileMenuOpen(false); }}
+                    className="flex-1 px-4 py-2 text-white font-medium border border-white/20 rounded-lg"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={() => { navigate('/register'); setMobileMenuOpen(false); }}
+                    className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg text-white font-medium"
+                  >
+                    Get Started
+                  </button>
+                </div>
+              </nav>
+            </div>
+          )}
         </div>
       </div>
 
       {/* ==================== HERO CAROUSEL ==================== */}
       <div className="relative overflow-hidden w-full">
-        <div className="flex w-full" style={{ transform: `translateX(-${heroSlide * 100}%)`, transition: 'transform 700ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
+        <div 
+          className="flex w-full" 
+          style={{ 
+            transform: `translateX(-${heroSlide * 100}%)`, 
+            transition: 'transform 800ms cubic-bezier(0.4, 0, 0.2, 1)' 
+          }}
+        >
           {/* SLIDE 1 */}
-          <div className="min-w-full flex-shrink-0">
-            <div className="relative min-h-[500px] sm:min-h-[600px] lg:min-h-[650px]">
-              <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
+          <div className="min-w-full flex-shrink-0 w-full">
+            <div className="relative py-8 sm:py-12 md:py-16 lg:py-20">
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full mb-8 animate-fadeInUp">
-                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                    <span className="text-purple-300 text-sm font-medium">Now with AI-Powered Matching</span>
+                  {/* Badge */}
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 bg-purple-500/10 border border-purple-500/30 rounded-full mb-4 sm:mb-6 animate-fadeInUp">
+                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    <span className="text-purple-300 text-[10px] sm:text-xs md:text-sm font-medium">Now with AI-Powered Matching</span>
                   </div>
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-6 leading-tight animate-fadeInUp animation-delay-200">
-                    From Idea to Customers<br />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-size-200 animate-gradient">in 90 Days</span>
+                  
+                  {/* Main Heading - Mobile optimized */}
+                  <h1 className="font-bold text-white mb-4 sm:mb-6 leading-[1.15] animate-fadeInUp animation-delay-200">
+                    <span className="block text-[1.5rem] sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl">
+                      From Idea to Customers
+                    </span>
+                    <span className="block text-[1.5rem] sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-size-200 animate-gradient mt-1 sm:mt-2">
+                      in 90 Days
+                    </span>
                   </h1>
-                  <p className="text-lg sm:text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-10 animate-fadeInUp animation-delay-400">
+                  
+                  {/* Subheading */}
+                  <p className="text-[13px] sm:text-base md:text-lg lg:text-xl text-gray-400 max-w-xs sm:max-w-lg md:max-w-2xl lg:max-w-3xl mx-auto mb-6 sm:mb-8 animate-fadeInUp animation-delay-400 px-2">
                     AI breaks down your GTM strategy. Experts execute it. You track results.
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fadeInUp animation-delay-600">
-                    <button onClick={() => navigate('/register')} className="group relative px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 overflow-hidden">
+                  
+                  {/* CTA Buttons */}
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center animate-fadeInUp animation-delay-600 px-2">
+                    <button 
+                      onClick={() => navigate('/register')} 
+                      className="group relative px-5 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white font-bold text-sm sm:text-base md:text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 overflow-hidden"
+                    >
                       <span className="relative z-10 flex items-center justify-center gap-2">
                         Start Your Project Free
-                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
                       </span>
-                      <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </button>
-                    <button className="px-8 py-4 border border-white/20 rounded-2xl text-white font-bold text-lg hover:bg-white/5 hover:border-white/40 transition-all flex items-center justify-center gap-2">
-                      <Play className="w-5 h-5" /> Watch Demo
+                    <button className="px-5 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 border border-white/20 rounded-xl text-white font-bold text-sm sm:text-base md:text-lg hover:bg-white/5 hover:border-white/40 transition-all flex items-center justify-center gap-2">
+                      <Play className="w-4 h-4 sm:w-5 sm:h-5" /> Watch Demo
                     </button>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+          
           {/* SLIDE 2 - With Dynamic Word */}
-          <div className="min-w-full flex-shrink-0">
-            <div className="relative min-h-[500px] sm:min-h-[600px] lg:min-h-[650px]">
-              <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
-                <div className="flex justify-center mb-6">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full animate-fadeInUp">
-                    <Sparkles className="w-4 h-4 text-purple-400 animate-spin-slow" />
-                    <span className="text-purple-300 text-sm font-medium">Powered by AI + Human Expertise</span>
+          <div className="min-w-full flex-shrink-0 w-full">
+            <div className="relative py-8 sm:py-12 md:py-16 lg:py-20">
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Badge */}
+                <div className="flex justify-center mb-3 sm:mb-4">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 bg-purple-500/10 border border-purple-500/30 rounded-full animate-fadeInUp">
+                    <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-purple-400 animate-spin-slow" />
+                    <span className="text-purple-300 text-[10px] sm:text-xs md:text-sm font-medium">Powered by AI + Human Expertise</span>
                   </div>
                 </div>
+                
                 <div className="text-center">
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-6 leading-tight animate-fadeInUp animation-delay-200">
-                    The AI{' '}
-                    <span className="inline-block min-w-[280px] sm:min-w-[350px] text-left">
+                  {/* Main Heading with Dynamic Word */}
+                  <h1 className="font-bold text-white mb-4 sm:mb-6 leading-[1.15] animate-fadeInUp animation-delay-200">
+                    <span className="block text-[1.5rem] sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl">
+                      The AI{' '}
                       <span 
                         key={dynamicWordIndex}
-                        className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 animate-wordSlide"
+                        className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 animate-wordSlide inline-block"
                       >
                         {dynamicWords[dynamicWordIndex]}
                       </span>
                     </span>
-                    <br />
-                    <span>Workspace</span>
+                    <span className="block text-[1.5rem] sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl mt-1 sm:mt-2">
+                      Workspace
+                    </span>
                   </h1>
-                  <p className="text-lg sm:text-xl text-gray-400 max-w-3xl mx-auto mb-10 animate-fadeInUp animation-delay-400">
+                  
+                  {/* Subheading */}
+                  <p className="text-[13px] sm:text-base md:text-lg lg:text-xl text-gray-400 max-w-xs sm:max-w-lg md:max-w-2xl lg:max-w-3xl mx-auto mb-6 sm:mb-8 animate-fadeInUp animation-delay-400 px-2">
                     Transform your marketing with AI-powered insights and connect with expert humans when you need them
                   </p>
-                  <button onClick={() => navigate('/register')} className="group relative px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 overflow-hidden animate-fadeInUp animation-delay-600">
-                    <span className="relative z-10 flex items-center gap-2">Get Started Free <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
+                  
+                  {/* CTA Button */}
+                  <button 
+                    onClick={() => navigate('/register')} 
+                    className="group relative px-5 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white font-bold text-sm sm:text-base md:text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30 overflow-hidden animate-fadeInUp animation-delay-600"
+                  >
+                    <span className="relative z-10 flex items-center gap-2">
+                      Get Started Free 
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
+                    </span>
                   </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        {/* Navigation */}
-        <button onClick={prevSlide} className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 rounded-full items-center justify-center transition-all hover:scale-110">
-          <ChevronLeft className="w-6 h-6 text-white" />
+        
+        {/* Navigation Arrows - Hidden on mobile */}
+        <button 
+          onClick={prevSlide} 
+          className="hidden md:flex absolute left-2 lg:left-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 lg:w-12 lg:h-12 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 rounded-full items-center justify-center transition-all hover:scale-110"
+        >
+          <ChevronLeft className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
         </button>
-        <button onClick={nextSlide} className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 rounded-full items-center justify-center transition-all hover:scale-110">
-          <ChevronRight className="w-6 h-6 text-white" />
+        <button 
+          onClick={nextSlide} 
+          className="hidden md:flex absolute right-2 lg:right-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 lg:w-12 lg:h-12 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 rounded-full items-center justify-center transition-all hover:scale-110"
+        >
+          <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
         </button>
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-40">
+        
+        {/* Dots Navigation */}
+        <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-40">
           {[0, 1].map((index) => (
-            <button key={index} onClick={() => goToSlide(index)} className={`h-3 rounded-full transition-all duration-500 ${heroSlide === index ? 'w-12 bg-gradient-to-r from-purple-500 to-pink-500' : 'w-3 bg-white/30 hover:bg-white/50'}`} />
+            <button 
+              key={index} 
+              onClick={() => goToSlide(index)} 
+              className={`h-2 rounded-full transition-all duration-500 ${
+                heroSlide === index 
+                  ? 'w-6 sm:w-8 md:w-10 bg-gradient-to-r from-purple-500 to-pink-500' 
+                  : 'w-2 bg-white/30 hover:bg-white/50'
+              }`} 
+            />
           ))}
         </div>
       </div>
 
-      {/* ==================== VALUES & CHATBOT ==================== */}
-      <div className="relative py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          {/* Values Pills */}
-          <div className="mb-20">
-            <div className="flex flex-wrap justify-center gap-3">
-              {values.map((value, index) => (
-                <div
-                  key={index}
-                  className="group px-4 py-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full hover:bg-purple-500/20 hover:border-purple-500/50 transition-all duration-300 cursor-pointer hover:scale-105 animate-fadeInUp"
-                  style={{ animationDelay: `${index * 100}ms` }}
-                >
-                  <div className="flex items-center gap-2 text-white whitespace-nowrap">
-                    <span className="text-purple-400 group-hover:text-purple-300 transition-all">{value.icon}</span>
-                    <span className="font-medium text-sm">{value.label}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
+      {/* ==================== CHATBOT & VIDEO ==================== */}
+      <div className="relative py-10 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           {/* Chatbot Widget */}
-          <div className="mb-20">
+          <div className="mb-10 sm:mb-12">
             <div className="max-w-3xl mx-auto">
               <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl opacity-20 group-hover:opacity-40 blur-xl transition-opacity"></div>
-                <div className="relative bg-[#1a0a2e]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
-                  <div className="flex items-start gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/25 animate-float">
-                      <Sparkles className="w-7 h-7 text-white" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl sm:rounded-3xl opacity-20 group-hover:opacity-40 blur-xl transition-opacity"></div>
+                <div className="relative bg-[#1a0a2e]/80 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl">
+                  <div className="flex items-start gap-3 sm:gap-4">
+                    <div className="w-10 sm:w-14 h-10 sm:h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/25 animate-float">
+                      <Sparkles className="w-5 sm:w-7 h-5 sm:h-7 text-white" />
                     </div>
-                    <div className="flex-1">
-                      <div className="text-sm text-purple-400 mb-2 font-medium">Ask me anything...</div>
-                      <div className="text-xl text-white min-h-[60px] flex items-center">
-                        {currentQuestion}
-                        <span className="inline-block w-0.5 h-7 bg-purple-400 ml-1 animate-blink"></span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs sm:text-sm text-purple-400 mb-1 sm:mb-2 font-medium">Ask me anything...</div>
+                      <div className="text-base sm:text-xl text-white min-h-[40px] sm:min-h-[60px] flex items-center">
+                        <span className="break-words">{currentQuestion}</span>
+                        <span className="inline-block w-0.5 h-5 sm:h-7 bg-purple-400 ml-1 animate-blink flex-shrink-0"></span>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-6 pt-6 border-t border-white/10">
+                  <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-white/10">
                     <div className="flex flex-wrap gap-2">
-                      {['Content Strategy', 'Find Expert', 'Launch Plan', 'Growth Ops'].map((btn, i) => (
-                        <button key={i} className={`px-3 py-1.5 rounded-lg text-xs transition-all hover:scale-105 whitespace-nowrap ${btn === 'Find Expert' ? 'bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300' : 'bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300'}`}>
-                          {btn}
+                      {[
+                        { label: 'Content Strategy', action: () => {} },
+                        { label: 'Find Expert', action: () => navigate('/expert-marketplace') },
+                        { label: 'Launch Plan', action: () => {} },
+                        { label: 'Growth Ops', action: () => {} }
+                      ].map((btn, i) => (
+                        <button 
+                          key={i} 
+                          onClick={btn.action}
+                          className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 rounded-lg text-xs text-purple-300 transition-all hover:scale-105 whitespace-nowrap"
+                        >
+                          {btn.label}
                         </button>
                       ))}
                     </div>
@@ -424,18 +525,18 @@ function HomePage() {
           </div>
 
           {/* Video Demo */}
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <div className="relative max-w-4xl mx-auto group">
-              <div className="absolute -inset-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl opacity-20 group-hover:opacity-30 blur-2xl transition-opacity"></div>
-              <div className="relative rounded-3xl overflow-hidden cursor-pointer shadow-2xl border border-white/10">
+              <div className="absolute -inset-2 sm:-inset-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl sm:rounded-3xl opacity-20 group-hover:opacity-30 blur-2xl transition-opacity"></div>
+              <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer shadow-2xl border border-white/10">
                 <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200&h=600&fit=crop" alt="Platform Demo" className="w-full h-auto group-hover:scale-105 transition-transform duration-700" />
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-all flex items-center justify-center">
-                  <div className="w-24 h-24 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:scale-110 transition-transform border border-white/20">
-                    <Play className="w-12 h-12 text-white ml-1" fill="white" />
+                  <div className="w-16 sm:w-24 h-16 sm:h-24 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:scale-110 transition-transform border border-white/20">
+                    <Play className="w-8 sm:w-12 h-8 sm:h-12 text-white ml-1" fill="white" />
                   </div>
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
-                  <p className="text-white font-semibold text-lg">Watch our 90-second explainer</p>
+                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 bg-gradient-to-t from-black/80 to-transparent">
+                  <p className="text-white font-semibold text-sm sm:text-lg">Watch our 90-second explainer</p>
                 </div>
               </div>
             </div>
@@ -444,47 +545,62 @@ function HomePage() {
       </div>
 
       {/* ==================== MARKETPLACE SECTION ==================== */}
-      <div className="relative py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          {/* Section Header */}
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+      <div className="relative py-10 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          {/* Section Header - Centered */}
+          <div className="text-center mb-8 sm:mb-10">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 sm:mb-3 px-2">
               YOUR AI + Human Expert <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Marketplace</span>
             </h2>
-            <p className="text-gray-400 text-xl max-w-2xl mx-auto"></p>
-          </div>
-
-          {/* Quote / Intro Text - Before Top Projects */}
-          <div className="mb-12">
-            <p className="text-gray-300 text-lg max-w-full">Connect with top Go-To-Market professionals who understand your needs & have done it before.</p>
+            <p className="text-gray-400 text-sm sm:text-lg max-w-2xl mx-auto px-4">
+              Connect with top Go-To-Market professionals who understand your needs & have done it before.
+            </p>
           </div>
 
           {/* Section 1: Top Projects */}
-          <div className="mb-20">
-            <div className="flex items-center justify-between mb-10">
-              <h3 className="text-3xl font-bold text-white">Top Projects</h3>
-              <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all hover:gap-3 group">
-                View All <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          <div className="mb-12">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl sm:text-2xl font-bold text-white">Top Projects</h3>
+              <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all hover:gap-3 group text-sm sm:text-base">
+                View All <ChevronRight className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
+            {/* Value Pills - Moved here below Top Projects heading */}
+            <div className="mb-8">
+              <div className="flex flex-wrap justify-start gap-2 sm:gap-3">
+                {values.map((value, index) => (
+                  <div
+                    key={index}
+                    className="group px-3 sm:px-4 py-1.5 sm:py-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full hover:bg-purple-500/20 hover:border-purple-500/50 transition-all duration-300 cursor-pointer hover:scale-105 animate-fadeInUp"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-white whitespace-nowrap">
+                      <span className="text-purple-400 group-hover:text-purple-300 transition-all">{React.cloneElement(value.icon, { className: 'w-4 h-4 sm:w-5 sm:h-5' })}</span>
+                      <span className="font-medium text-xs sm:text-sm">{value.label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
               {topProjects.map((project, index) => (
                 <div 
                   key={project.id} 
                   className="group relative animate-fadeInUp"
                   style={{ animationDelay: `${index * 150}ms` }}
                 >
-                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 rounded-3xl opacity-0 group-hover:opacity-100 blur-xl transition-all duration-500"></div>
-                  <div className="relative bg-[#1a0a2e]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 hover:border-purple-500/50 transition-all duration-300 h-full group-hover:translate-y-[-8px]">
-                    <div className={`w-16 h-16 bg-gradient-to-br ${project.color} rounded-2xl flex items-center justify-center mb-6 text-white group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
-                      {project.icon}
+                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-100 blur-xl transition-all duration-500"></div>
+                  <div className="relative bg-[#1a0a2e]/60 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-6 hover:border-purple-500/50 transition-all duration-300 h-full group-hover:translate-y-[-8px]">
+                    <div className={`w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br ${project.color} rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-4 text-white group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
+                      {React.cloneElement(project.icon, { className: 'w-6 sm:w-8 h-6 sm:h-8' })}
                     </div>
-                    <h4 className="text-2xl font-bold text-white mb-3">{project.title}</h4>
-                    <p className="text-gray-400 mb-6">{project.description}</p>
-                    <div className="flex flex-wrap gap-2 mb-6">
+                    <h4 className="text-lg sm:text-xl font-bold text-white mb-2">{project.title}</h4>
+                    <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">{project.description}</p>
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
                       {project.features.map((feature, idx) => (
-                        <span key={idx} className="px-3 py-1.5 bg-white/5 border border-white/10 text-gray-300 text-sm rounded-full">{feature}</span>
+                        <span key={idx} className="px-2 py-0.5 sm:py-1 bg-white/5 border border-white/10 text-gray-300 text-xs rounded-full">{feature}</span>
                       ))}
                     </div>
                     <button 
@@ -493,9 +609,9 @@ function HomePage() {
                           navigate('/leads');
                         }
                       }}
-                      className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl text-white font-semibold transition-all hover:shadow-lg hover:shadow-purple-500/25 flex items-center justify-center gap-2"
+                      className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg sm:rounded-xl text-white font-semibold text-sm sm:text-base transition-all hover:shadow-lg hover:shadow-purple-500/25 flex items-center justify-center gap-2"
                     >
-                      <Rocket className="w-5 h-5" />
+                      <Rocket className="w-4 h-4" />
                       Launch
                     </button>
                   </div>
@@ -506,55 +622,56 @@ function HomePage() {
 
           {/* Section 2: Top Regional Talent */}
           <div>
-            <div className="flex items-center justify-between mb-10">
-              <h3 className="text-3xl font-bold text-white flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-500/20 rounded-xl flex items-center justify-center">
-                  <MapPin className="w-5 h-5 text-purple-400" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 sm:mb-8">
+              <h3 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2 sm:gap-3">
+                <div className="w-8 sm:w-10 h-8 sm:h-10 bg-purple-500/20 rounded-lg sm:rounded-xl flex items-center justify-center">
+                  <MapPin className="w-4 sm:w-5 h-4 sm:h-5 text-purple-400" />
                 </div>
-                Top Regional Talent for Your Market
+                Top Regional Talent
               </h3>
-              <button onClick={() => navigate('/experts')} className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all hover:gap-3 group">
-                View All Experts <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              {/* UPDATED: Navigate to expert-marketplace */}
+              <button onClick={() => navigate('/expert-marketplace')} className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all hover:gap-3 group text-sm sm:text-base">
+                View All Experts <ChevronRight className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {experts.map((expert, index) => (
                 <div 
                   key={index} 
                   className="group relative animate-fadeInUp"
                   style={{ animationDelay: `${index * 100}ms` }}
                 >
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm"></div>
-                  <div className="relative bg-[#1a0a2e] border border-white/10 rounded-2xl p-6 transition-all duration-300 group-hover:border-transparent">
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="px-3 py-1.5 bg-yellow-500/10 border border-yellow-500/30 rounded-full">
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl sm:rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm"></div>
+                  <div className="relative bg-[#1a0a2e] border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 transition-all duration-300 group-hover:border-transparent">
+                    <div className="flex justify-between items-start mb-2 sm:mb-3">
+                      <div className="px-2 py-0.5 sm:py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-full">
                         <span className="text-yellow-400 text-xs font-medium flex items-center gap-1">
                           <Star className="w-3 h-3 fill-current" />{expert.badge}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                        <span className="text-white font-semibold">{expert.rating}</span>
-                        <span className="text-gray-500 text-sm">({expert.reviews})</span>
+                        <Star className="w-3 sm:w-4 h-3 sm:h-4 text-yellow-400 fill-current" />
+                        <span className="text-white font-semibold text-xs sm:text-sm">{expert.rating}</span>
+                        <span className="text-gray-500 text-xs">({expert.reviews})</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className={`w-14 h-14 bg-gradient-to-br ${expert.color} rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
-                        <span className="text-white font-bold text-lg">{expert.avatar}</span>
+                    <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                      <div className={`w-10 sm:w-12 h-10 sm:h-12 bg-gradient-to-br ${expert.color} rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
+                        <span className="text-white font-bold text-sm sm:text-base">{expert.avatar}</span>
                       </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-white">{expert.name}</h3>
-                        <p className="text-purple-400 text-sm">{expert.role}</p>
+                      <div className="min-w-0">
+                        <h3 className="text-sm sm:text-base font-bold text-white truncate">{expert.name}</h3>
+                        <p className="text-purple-400 text-xs sm:text-sm">{expert.role}</p>
                       </div>
                     </div>
-                    <p className="text-gray-400 text-sm mb-4">{expert.expertise}</p>
-                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                    <p className="text-gray-400 text-xs mb-2 sm:mb-3 line-clamp-2">{expert.expertise}</p>
+                    <div className="flex items-center justify-between pt-2 sm:pt-3 border-t border-white/10">
                       <div>
                         <div className="text-xs text-gray-500">Starting at</div>
-                        <div className="text-xl font-bold text-white">{expert.hourlyRate}</div>
+                        <div className="text-base sm:text-lg font-bold text-white">{expert.hourlyRate}</div>
                       </div>
-                      <button className="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl text-white font-medium transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25">
+                      <button className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-white text-xs sm:text-sm font-medium transition-all hover:scale-105">
                         Connect
                       </button>
                     </div>
@@ -563,9 +680,10 @@ function HomePage() {
               ))}
             </div>
 
-            <div className="text-center mt-12">
-              <button onClick={() => navigate('/experts')} className="px-10 py-4 bg-white/5 backdrop-blur-sm border border-white/20 rounded-2xl text-white font-semibold hover:bg-white/10 hover:border-white/30 transition-all inline-flex items-center gap-3 hover:scale-105">
-                <Users className="w-5 h-5" /> View All Experts
+            {/* UPDATED: Navigate to expert-marketplace */}
+            <div className="text-center mt-6 sm:mt-8">
+              <button onClick={() => navigate('/expert-marketplace')} className="px-6 sm:px-8 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-lg sm:rounded-xl text-white font-semibold text-sm sm:text-base hover:bg-white/10 hover:border-white/30 transition-all inline-flex items-center gap-2 sm:gap-3 hover:scale-105">
+                <Users className="w-4 sm:w-5 h-4 sm:h-5" /> View All Experts
               </button>
             </div>
           </div>
@@ -573,20 +691,20 @@ function HomePage() {
       </div>
 
       {/* Pain Points */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {painPoints.map((point, index) => (
               <div 
                 key={index} 
                 className="group relative animate-fadeInUp"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
-                <div className="relative bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-purple-500/30 transition-all h-full">
-                  <h3 className="text-xl font-bold text-white mb-3">{point.problem}</h3>
-                  <div className="h-1 w-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mb-4"></div>
-                  <p className="text-gray-400">{point.solution}</p>
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl sm:rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
+                <div className="relative bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 hover:border-purple-500/30 transition-all h-full">
+                  <h3 className="text-base sm:text-lg font-bold text-white mb-2">{point.problem}</h3>
+                  <div className="h-1 w-10 sm:w-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mb-2 sm:mb-3"></div>
+                  <p className="text-gray-400 text-xs sm:text-sm">{point.solution}</p>
                 </div>
               </div>
             ))}
@@ -595,38 +713,38 @@ function HomePage() {
       </section>
 
       {/* Platform Capabilities */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <h2 className="text-4xl font-bold text-white text-center mb-4">Platform Capabilities</h2>
-          <p className="text-gray-400 text-center mb-12 text-lg">Everything you need to execute your go-to-market strategy</p>
-          <div className="space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-2 sm:mb-3">Platform Capabilities</h2>
+          <p className="text-gray-400 text-sm sm:text-base text-center mb-6 sm:mb-8">Everything you need to execute your go-to-market strategy</p>
+          <div className="space-y-2 sm:space-y-3">
             {capabilities.map((cap, index) => (
               <div 
                 key={cap.id} 
-                className="group bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all animate-fadeInUp"
+                className="group bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all animate-fadeInUp"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                <button onClick={() => toggleAccordion(cap.id)} className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-all">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-purple-500/25">
-                      {cap.id === 'ai-planning' && <Zap className="w-7 h-7 text-white" />}
-                      {cap.id === 'expert-marketplace' && <Users className="w-7 h-7 text-white" />}
-                      {cap.id === 'workspace' && <Briefcase className="w-7 h-7 text-white" />}
-                      {cap.id === 'integrations' && <Target className="w-7 h-7 text-white" />}
+                <button onClick={() => toggleAccordion(cap.id)} className="w-full p-4 sm:p-5 flex items-center justify-between hover:bg-white/5 transition-all">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="w-10 sm:w-12 h-10 sm:h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-purple-500/25 flex-shrink-0">
+                      {cap.id === 'ai-planning' && <Zap className="w-5 sm:w-6 h-5 sm:h-6 text-white" />}
+                      {cap.id === 'expert-marketplace' && <Users className="w-5 sm:w-6 h-5 sm:h-6 text-white" />}
+                      {cap.id === 'workspace' && <Briefcase className="w-5 sm:w-6 h-5 sm:h-6 text-white" />}
+                      {cap.id === 'integrations' && <Target className="w-5 sm:w-6 h-5 sm:h-6 text-white" />}
                     </div>
-                    <div className="text-left">
-                      <h3 className="text-xl font-bold text-white">{cap.title}</h3>
-                      <p className="text-gray-400">{cap.description}</p>
+                    <div className="text-left min-w-0">
+                      <h3 className="text-sm sm:text-lg font-bold text-white">{cap.title}</h3>
+                      <p className="text-gray-400 text-xs sm:text-sm truncate">{cap.description}</p>
                     </div>
                   </div>
-                  <ChevronDown className={`w-6 h-6 text-purple-400 transition-transform duration-300 ${openAccordion === cap.id ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-5 sm:w-6 h-5 sm:h-6 text-purple-400 transition-transform duration-300 flex-shrink-0 ${openAccordion === cap.id ? 'rotate-180' : ''}`} />
                 </button>
                 <div className={`overflow-hidden transition-all duration-300 ${openAccordion === cap.id ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                  <div className="p-6 pt-0 border-t border-white/10">
-                    <div className="grid md:grid-cols-2 gap-4">
+                  <div className="p-4 sm:p-5 pt-0 border-t border-white/10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                       {cap.deliverables.map((item, idx) => (
-                        <div key={idx} className="flex items-center gap-3 text-gray-300">
-                          <Check className="w-5 h-5 text-green-400 flex-shrink-0" />
+                        <div key={idx} className="flex items-center gap-2 sm:gap-3 text-gray-300 text-xs sm:text-sm">
+                          <Check className="w-3 sm:w-4 h-3 sm:h-4 text-green-400 flex-shrink-0" />
                           <span>{item}</span>
                         </div>
                       ))}
@@ -640,50 +758,50 @@ function HomePage() {
       </section>
 
       {/* Use Cases */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-white text-center mb-12">Solutions for Every Stage</h2>
-          <div className="flex justify-center gap-4 mb-10 flex-wrap">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-6 sm:mb-8">Solutions for Every Stage</h2>
+          <div className="flex justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 flex-wrap">
             {Object.entries(useCases).map(([key, stage]) => (
               <button 
                 key={key} 
                 onClick={() => setActiveTab(key)} 
-                className={`px-8 py-4 rounded-xl font-semibold transition-all ${activeTab === key ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25' : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/10'}`}
+                className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold text-sm sm:text-base transition-all ${activeTab === key ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25' : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/10'}`}
               >
                 {stage.title}
               </button>
             ))}
           </div>
-          <div className="bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-3xl p-8">
-            <div className="space-y-8">
+          <div className="bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+            <div className="space-y-4 sm:space-y-6">
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">Typical Challenges</h3>
-                <ul className="space-y-3">
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2 sm:mb-3">Typical Challenges</h3>
+                <ul className="space-y-1.5 sm:space-y-2">
                   {currentStage.challenges.map((c, i) => (
-                    <li key={i} className="flex items-start gap-3 text-gray-300">
-                      <X className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />{c}
+                    <li key={i} className="flex items-start gap-2 sm:gap-3 text-gray-300 text-xs sm:text-sm">
+                      <X className="w-3 sm:w-4 h-3 sm:h-4 text-red-400 flex-shrink-0 mt-0.5" />{c}
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">Recommended Experts</h3>
-                <div className="flex flex-wrap gap-3">
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2 sm:mb-3">Recommended Experts</h3>
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {currentStage.experts.map((e, i) => (
-                    <span key={i} className="px-5 py-2.5 bg-purple-500/10 border border-purple-500/30 rounded-xl text-purple-300 font-medium">{e}</span>
+                    <span key={i} className="px-3 sm:px-4 py-1.5 sm:py-2 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-300 text-xs sm:text-sm font-medium">{e}</span>
                   ))}
                 </div>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">90-Day Plan</h3>
-                <p className="text-gray-300 text-lg">{currentStage.plan}</p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2 sm:mb-3">90-Day Plan</h3>
+                <p className="text-gray-300 text-xs sm:text-base">{currentStage.plan}</p>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">Expected Outcomes</h3>
-                <p className="text-green-400 font-semibold text-lg">{currentStage.outcomes}</p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2 sm:mb-3">Expected Outcomes</h3>
+                <p className="text-green-400 font-semibold text-sm sm:text-base">{currentStage.outcomes}</p>
               </div>
-              <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 group">
-                Read Case Study: {currentStage.caseStudy} <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 group text-xs sm:text-sm">
+                Read Case Study: {currentStage.caseStudy} <ChevronRight className="w-3 sm:w-4 h-3 sm:h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
@@ -691,29 +809,29 @@ function HomePage() {
       </section>
 
       {/* Expert Categories */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-white text-center mb-12">Expert Categories</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-6 sm:mb-8">Expert Categories</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {expertCategories.map((cat, i) => (
               <div 
                 key={i} 
                 className="group relative cursor-pointer animate-fadeInUp"
                 style={{ animationDelay: `${i * 100}ms` }}
               >
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-sm"></div>
-                <div className="relative bg-[#1a0a2e] border border-white/10 rounded-2xl p-6 group-hover:border-transparent transition-all">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-lg">
-                      {cat.icon}
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl sm:rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-sm"></div>
+                <div className="relative bg-[#1a0a2e] border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 group-hover:border-transparent transition-all">
+                  <div className="flex items-center gap-3 sm:gap-4 mb-2 sm:mb-3">
+                    <div className="w-10 sm:w-12 h-10 sm:h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg sm:rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-lg flex-shrink-0">
+                      {React.cloneElement(cat.icon, { className: 'w-5 sm:w-6 h-5 sm:h-6' })}
                     </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-white">{cat.name}</h3>
-                      <p className="text-gray-400">{cat.count}</p>
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-lg font-bold text-white truncate">{cat.name}</h3>
+                      <p className="text-gray-400 text-xs sm:text-sm">{cat.count}</p>
                     </div>
                   </div>
-                  <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 group-hover:gap-3 transition-all">
-                    See Experts <ChevronRight className="w-4 h-4" />
+                  <button className="text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 group-hover:gap-3 transition-all text-xs sm:text-sm">
+                    See Experts <ChevronRight className="w-3 sm:w-4 h-3 sm:h-4" />
                   </button>
                 </div>
               </div>
@@ -723,23 +841,23 @@ function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-white text-center mb-12">Trusted by Growing Businesses</h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-6 sm:mb-8">Trusted by Growing Businesses</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             {[1, 2, 3].map((i) => (
               <div key={i} className="group relative animate-fadeInUp" style={{ animationDelay: `${i * 150}ms` }}>
-                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/30 to-pink-500/30 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
-                <div className="relative bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-purple-500/30 transition-all">
-                  <div className="flex items-center gap-1 mb-4">
-                    {[1, 2, 3, 4, 5].map((s) => (<Star key={s} className="w-5 h-5 text-yellow-400 fill-current" />))}
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/30 to-pink-500/30 rounded-xl sm:rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
+                <div className="relative bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 hover:border-purple-500/30 transition-all">
+                  <div className="flex items-center gap-1 mb-2 sm:mb-3">
+                    {[1, 2, 3, 4, 5].map((s) => (<Star key={s} className="w-3 sm:w-4 h-3 sm:h-4 text-yellow-400 fill-current" />))}
                   </div>
-                  <p className="text-gray-300 mb-6">"This platform transformed how we execute our marketing. From zero to 500 customers in 90 days!"</p>
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl"></div>
+                  <p className="text-gray-300 mb-3 sm:mb-4 text-xs sm:text-sm">"This platform transformed how we execute our marketing. From zero to 500 customers in 90 days!"</p>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="w-8 sm:w-10 h-8 sm:h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg sm:rounded-xl"></div>
                     <div>
-                      <p className="font-semibold text-white">Sarah Johnson</p>
-                      <p className="text-sm text-gray-400">CEO, TechStartup</p>
+                      <p className="font-semibold text-white text-xs sm:text-sm">Sarah Johnson</p>
+                      <p className="text-xs text-gray-400">CEO, TechStartup</p>
                     </div>
                   </div>
                 </div>
@@ -750,32 +868,32 @@ function HomePage() {
       </section>
 
       {/* Pricing */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-white text-center mb-4">Transparent Pricing</h2>
-          <p className="text-gray-400 text-center mb-12 text-lg">No hidden fees. Pay for results.</p>
-          <div className="grid md:grid-cols-3 gap-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-2 sm:mb-3">Transparent Pricing</h2>
+          <p className="text-gray-400 text-sm sm:text-base text-center mb-6 sm:mb-8">No hidden fees. Pay for results.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-4">
             {pricingTiers.map((tier, i) => (
               <div key={i} className={`group relative animate-fadeInUp ${tier.popular ? 'z-10' : ''}`} style={{ animationDelay: `${i * 150}ms` }}>
-                {tier.popular && <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl blur-lg opacity-50"></div>}
-                <div className={`relative bg-[#1a0a2e] border rounded-3xl p-8 h-full ${tier.popular ? 'border-purple-500' : 'border-white/10 hover:border-purple-500/30'} transition-all`}>
-                  {tier.popular && <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white text-sm font-semibold">Most Popular</div>}
-                  <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-white mb-2">{tier.name}</h3>
-                    <p className="text-gray-400 mb-6">{tier.description}</p>
+                {tier.popular && <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl sm:rounded-3xl blur-lg opacity-50"></div>}
+                <div className={`relative bg-[#1a0a2e] border rounded-2xl sm:rounded-3xl p-5 sm:p-6 h-full ${tier.popular ? 'border-purple-500' : 'border-white/10 hover:border-purple-500/30'} transition-all`}>
+                  {tier.popular && <div className="absolute -top-3 sm:-top-4 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-1 sm:py-1.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white text-xs font-semibold">Most Popular</div>}
+                  <div className="text-center mb-4 sm:mb-6">
+                    <h3 className="text-lg sm:text-xl font-bold text-white mb-1">{tier.name}</h3>
+                    <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">{tier.description}</p>
                     <div>
-                      <span className="text-5xl font-bold text-white">{tier.price}</span>
-                      <span className="text-gray-400">{tier.period}</span>
+                      <span className="text-3xl sm:text-4xl font-bold text-white">{tier.price}</span>
+                      <span className="text-gray-400 text-xs sm:text-sm">{tier.period}</span>
                     </div>
                   </div>
-                  <ul className="space-y-4 mb-8">
+                  <ul className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
                     {tier.features.map((f, idx) => (
-                      <li key={idx} className="flex items-start gap-3 text-gray-300">
-                        <Check className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />{f}
+                      <li key={idx} className="flex items-start gap-2 text-gray-300 text-xs sm:text-sm">
+                        <Check className="w-3 sm:w-4 h-3 sm:h-4 text-green-400 flex-shrink-0 mt-0.5" />{f}
                       </li>
                     ))}
                   </ul>
-                  <button onClick={() => navigate('/register')} className={`w-full py-4 rounded-xl font-semibold transition-all ${tier.popular ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:shadow-lg hover:shadow-purple-500/25' : 'bg-white/5 hover:bg-white/10 text-white border border-white/20'}`}>
+                  <button onClick={() => navigate('/register')} className={`w-full py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold text-sm sm:text-base transition-all ${tier.popular ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:shadow-lg hover:shadow-purple-500/25' : 'bg-white/5 hover:bg-white/10 text-white border border-white/20'}`}>
                     {tier.cta}
                   </button>
                 </div>
@@ -786,19 +904,19 @@ function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section className="py-20 px-6">
+      <section className="py-10 sm:py-12 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-4xl font-bold text-white text-center mb-12">Frequently Asked Questions</h2>
-          <div className="space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-6 sm:mb-8">Frequently Asked Questions</h2>
+          <div className="space-y-2 sm:space-y-3">
             {faqs.map((faq, i) => (
-              <div key={i} className="bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all">
-                <button onClick={() => toggleFAQ(i)} className="w-full p-6 flex items-center justify-between hover:bg-white/5 text-left transition-all">
-                  <span className="font-semibold text-white text-lg">{faq.question}</span>
-                  <ChevronDown className={`w-6 h-6 text-purple-400 transition-transform duration-300 ${openFAQ === i ? 'rotate-180' : ''}`} />
+              <div key={i} className="bg-[#1a0a2e]/60 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all">
+                <button onClick={() => toggleFAQ(i)} className="w-full p-4 sm:p-5 flex items-center justify-between hover:bg-white/5 text-left transition-all">
+                  <span className="font-semibold text-white text-sm sm:text-base pr-4">{faq.question}</span>
+                  <ChevronDown className={`w-4 sm:w-5 h-4 sm:h-5 text-purple-400 transition-transform duration-300 flex-shrink-0 ${openFAQ === i ? 'rotate-180' : ''}`} />
                 </button>
                 <div className={`overflow-hidden transition-all duration-300 ${openFAQ === i ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'}`}>
-                  <div className="p-6 pt-0 border-t border-white/10">
-                    <p className="text-gray-300">{faq.answer}</p>
+                  <div className="p-4 sm:p-5 pt-0 border-t border-white/10">
+                    <p className="text-gray-300 text-xs sm:text-sm">{faq.answer}</p>
                   </div>
                 </div>
               </div>
@@ -808,30 +926,31 @@ function HomePage() {
       </section>
 
       {/* Bottom CTA */}
-      <div className="max-w-7xl mx-auto px-6 py-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="relative group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl opacity-30 group-hover:opacity-50 blur-xl transition-opacity"></div>
-          <div className="relative bg-[#1a0a2e]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-16 text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Ready to transform your marketing?</h2>
-            <p className="text-gray-400 mb-10 max-w-2xl mx-auto text-xl">Start with AI-powered insights and scale with human expertise when you need it</p>
-            <div className="flex flex-wrap justify-center gap-6">
-              <button onClick={() => navigate('/onboarding/welcome')} className="group px-10 py-5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30">
-                <span className="flex items-center gap-2">Get Started Free <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
+          <div className="absolute -inset-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl sm:rounded-3xl opacity-30 group-hover:opacity-50 blur-xl transition-opacity"></div>
+          <div className="relative bg-[#1a0a2e]/80 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4">Ready to transform your marketing?</h2>
+            <p className="text-gray-400 mb-6 sm:mb-8 max-w-2xl mx-auto text-sm sm:text-base">Start with AI-powered insights and scale with human expertise when you need it</p>
+            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
+              <button onClick={() => navigate('/onboarding-owner/welcome')} className="group px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl sm:rounded-2xl text-white font-bold text-sm sm:text-lg transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/30">
+                <span className="flex items-center justify-center gap-2">Get Started Free <ArrowRight className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" /></span>
               </button>
-              <button className="px-10 py-5 bg-white/5 backdrop-blur-sm border border-white/20 hover:bg-white/10 rounded-2xl text-white font-bold text-lg transition-all hover:scale-105">
+              <button className="px-6 sm:px-8 py-3 sm:py-4 bg-white/5 backdrop-blur-sm border border-white/20 hover:bg-white/10 rounded-xl sm:rounded-2xl text-white font-bold text-sm sm:text-lg transition-all hover:scale-105">
                 Book a Demo
               </button>
             </div>
           </div>
         </div>
 
-        <div className="mt-16 pt-8 border-t border-white/10">
-          <div className="flex flex-wrap justify-center gap-8 text-sm">
-            {['Features', 'Pricing', 'Preferences', 'Support & Help', 'Legal & Compliance', 'Terms of Service', 'Privacy Policy'].map((link, i) => (
-              <a key={i} href="#" className="text-gray-400 hover:text-white transition-colors">{link}</a>
+        {/* Footer */}
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/10">
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm">
+            {footerLinks.map((link, i) => (
+              <Link key={i} to={link.path} className="text-gray-400 hover:text-white transition-colors">{link.label}</Link>
             ))}
           </div>
-          <p className="text-center text-gray-500 text-sm mt-6">© 2024 Karya-AI. All rights reserved.</p>
+          <p className="text-center text-gray-500 text-xs sm:text-sm mt-4 sm:mt-6">© 2024 Karya-AI. All rights reserved.</p>
         </div>
       </div>
 
